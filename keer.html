@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
@@ -191,6 +191,7 @@
 
 </div>
 
+
 <script>
 
 /* =========================================================
@@ -267,34 +268,16 @@ function getLocalData() {
     );
 
 
-  if (!raw) {
-
-    return {
-      levels:{
-        plus:0,
-        min:0,
-        keer:0,
-        deel:0
-      }
-    };
-  }
-
-
-  try {
-
-    return JSON.parse(raw);
-
-  } catch(e) {
-
-    return {
-      levels:{
-        plus:0,
-        min:0,
-        keer:0,
-        deel:0
-      }
-    };
-  }
+  return raw
+    ? JSON.parse(raw)
+    : {
+        levels:{
+          plus:0,
+          min:0,
+          keer:0,
+          deel:0
+        }
+      };
 }
 
 
@@ -336,8 +319,11 @@ function jsonp(url) {
       const cleanup = () => {
 
         try {
+
           delete window[cb];
+
         } catch(e) {}
+
 
         script.remove();
       };
@@ -427,6 +413,11 @@ async function sheetsFinishKeer(
     + `&game=keer`;
 
 
+  /*
+    Alleen een nieuw niveau meesturen
+    wanneer er echt promotie is.
+  */
+
   if (
     promoted
   ) {
@@ -436,23 +427,10 @@ async function sheetsFinishKeer(
   }
 
 
-  const res =
-    await jsonp(
-      url
-    );
-
-
-  if (
-    !res ||
-    res.ok !== true
-  ) {
-
-    throw new Error(
-      res?.error || "Opslaan mislukt"
-    );
+  const res = await jsonp(url);
+  if (!res || res.ok !== true) {
+    throw new Error(res?.error || "Opslaan mislukt");
   }
-
-
   return res;
 }
 
@@ -470,60 +448,45 @@ const MIN_PERCENTAGE =
 const FOUT_WACHTTIJD_MS =
   700;
 
+
+/*
+  Na 5 fouten achter elkaar
+  stopt de ronde.
+*/
+
 const MAX_FOUTEN_OP_RIJ =
   5;
+
 
 const SECONDS =
   120;
 
 
 /* =========================================================
-   NIEUWE NIVEAUS
-
-   Eerst een tafel afzonderlijk.
-   Daarna mengen met alle eerder geoefende tafels.
+   NIVEAUS
 ========================================================= */
 
 const LEVELS = [
-
   "Tafel van 2",
-
   "Tafel van 10",
-
   "Mix: tafel van 2 en 10",
-
   "Tafel van 5",
-
   "Mix: tafel van 2, 5 en 10",
-
   "Tafel van 3",
-
   "Mix: tafel van 2, 3, 5 en 10",
-
   "Tafel van 4",
-
   "Mix: tafel van 2, 3, 4, 5 en 10",
-
   "Tafel van 6",
-
   "Mix: tafel van 2, 3, 4, 5, 6 en 10",
-
   "Tafel van 7",
-
   "Mix: tafel van 2, 3, 4, 5, 6, 7 en 10",
-
   "Tafel van 8",
-
   "Mix: tafel van 2, 3, 4, 5, 6, 7, 8 en 10",
-
   "Tafel van 9",
-
   "Alle tafels 2 t/m 10",
-
   "Stipsommen met alle tafels",
-
+  "Vermenigvuldigen met 10, 100 en 1.000",
   "Grote keersommen"
-
 ];
 
 
@@ -734,314 +697,80 @@ function clearFeedback() {
 
 
 /* =========================================================
-   TAFELS PER NIVEAU
-========================================================= */
-
-function tablesForLevel(
-  lvl
-) {
-
-  switch(
-    lvl
-  ) {
-
-    /* tafel 2 */
-    case 0:
-      return [2];
-
-
-    /* tafel 10 */
-    case 1:
-      return [10];
-
-
-    /* mix 2 en 10 */
-    case 2:
-      return [2,10];
-
-
-    /* tafel 5 */
-    case 3:
-      return [5];
-
-
-    /* mix 2,5,10 */
-    case 4:
-      return [2,5,10];
-
-
-    /* tafel 3 */
-    case 5:
-      return [3];
-
-
-    /* mix 2,3,5,10 */
-    case 6:
-      return [2,3,5,10];
-
-
-    /* tafel 4 */
-    case 7:
-      return [4];
-
-
-    /* mix 2,3,4,5,10 */
-    case 8:
-      return [2,3,4,5,10];
-
-
-    /* tafel 6 */
-    case 9:
-      return [6];
-
-
-    /* mix t/m 6 */
-    case 10:
-      return [2,3,4,5,6,10];
-
-
-    /* tafel 7 */
-    case 11:
-      return [7];
-
-
-    /* mix t/m 7 */
-    case 12:
-      return [2,3,4,5,6,7,10];
-
-
-    /* tafel 8 */
-    case 13:
-      return [8];
-
-
-    /* mix t/m 8 */
-    case 14:
-      return [2,3,4,5,6,7,8,10];
-
-
-    /* tafel 9 */
-    case 15:
-      return [9];
-
-
-    /* alle tafels */
-    case 16:
-      return [2,3,4,5,6,7,8,9,10];
-
-
-    default:
-      return [2,3,4,5,6,7,8,9,10];
-  }
-}
-
-
-/* =========================================================
    SOM MAKEN
 ========================================================= */
 
+function tablesForLevel(lvl) {
+  const tables = [
+    [2],
+    [10],
+    [2,10],
+    [5],
+    [2,5,10],
+    [3],
+    [2,3,5,10],
+    [4],
+    [2,3,4,5,10],
+    [6],
+    [2,3,4,5,6,10],
+    [7],
+    [2,3,4,5,6,7,10],
+    [8],
+    [2,3,4,5,6,7,8,10],
+    [9],
+    [2,3,4,5,6,7,8,9,10]
+  ];
+  return tables[lvl];
+}
+
 function makeQuestion() {
+  if (!running) return;
 
-  if (
-    !running
-  ) {
+  const lvl = getLevelIndex();
 
+  // Niveau 18: stipsommen met alle tafels.
+  if (lvl === 17) {
+    const tafel = pick([2,3,4,5,6,7,8,9,10]);
+    const factor = r(1,10);
+    correctAnswer = factor;
+    qEl.textContent = `${tafel} × … = ${tafel * factor}`;
     return;
   }
 
-
-  const lvl =
-    getLevelIndex();
-
-
-  /* =======================================================
-     NIVEAU 18
-     STIPSOMMEN MET ALLE TAFELS
-  ======================================================= */
-
-  if (
-    lvl === 17
-  ) {
-
-    const tafel =
-      pick(
-        [
-          2,3,4,5,6,7,8,9,10
-        ]
-      );
-
-
-    /*
-      Geen 0.
-      Alleen 1 t/m 10.
-    */
-
-    const factor =
-      r(
-        1,
-        10
-      );
-
-
-    correctAnswer =
-      factor;
-
-
-    qEl.textContent =
-      `${tafel} × … = ${tafel * factor}`;
-
-
+  // Niveau 19: vermenigvuldigen met 10, 100 en 1.000.
+  // Een- en tweecijferige getallen, door elkaar.
+  if (lvl === 18) {
+    const a = r(0,1) === 0 ? r(1,9) : r(10,99);
+    const b = pick([10,100,1000]);
+    correctAnswer = a * b;
+    qEl.textContent = `${a} × ${b === 1000 ? "1.000" : b}`;
     return;
   }
 
-
-  /* =======================================================
-     NIVEAU 19
-     GROTE KEERSOMMEN
-  ======================================================= */
-
-  if (
-    lvl === 18
-  ) {
-
-    const type =
-      pick(
-        [
-          "tiental",
-          "honderdtal",
-          "tientalxtiental"
-        ]
-      );
-
-
-    if (
-      type === "tiental"
-    ) {
-
-      const a =
-        pick(
-          [
-            10,20,30,40,50,
-            60,70,80,90
-          ]
-        );
-
-
-      const b =
-        r(
-          2,
-          9
-        );
-
-
-      correctAnswer =
-        a * b;
-
-
-      qEl.textContent =
-        `${a} × ${b}`;
-
-
-      return;
+  // Niveau 20: de bestaande grote keersommen.
+  if (lvl === 19) {
+    const type = pick(["tiental", "honderdtal", "tientalxtiental"]);
+    let a, b;
+    if (type === "tiental") {
+      a = r(1,9) * 10;
+      b = r(2,9);
+    } else if (type === "honderdtal") {
+      a = r(1,9) * 100;
+      b = r(2,9);
+    } else {
+      a = r(1,9) * 10;
+      b = r(1,9) * 10;
     }
-
-
-    if (
-      type === "honderdtal"
-    ) {
-
-      const a =
-        pick(
-          [
-            100,200,300,400,500,
-            600,700,800,900
-          ]
-        );
-
-
-      const b =
-        r(
-          2,
-          9
-        );
-
-
-      correctAnswer =
-        a * b;
-
-
-      qEl.textContent =
-        `${a} × ${b}`;
-
-
-      return;
-    }
-
-
-    const a =
-      pick(
-        [
-          10,20,30,40,50,
-          60,70,80,90
-        ]
-      );
-
-
-    const b =
-      pick(
-        [
-          10,20,30,40,50,
-          60,70,80,90
-        ]
-      );
-
-
-    correctAnswer =
-      a * b;
-
-
-    qEl.textContent =
-      `${a} × ${b}`;
-
-
+    correctAnswer = a * b;
+    qEl.textContent = `${a} × ${b}`;
     return;
   }
 
-
-  /* =======================================================
-     NIVEAU 1 T/M 17
-  ======================================================= */
-
-  const tables =
-    tablesForLevel(
-      lvl
-    );
-
-
-  const tafel =
-    pick(
-      tables
-    );
-
-
-  /*
-    Geen tafel × 0.
-    Alleen 1 t/m 10.
-  */
-
-  const getal =
-    r(
-      1,
-      10
-    );
-
-
-  correctAnswer =
-    getal * tafel;
-
-
-  qEl.textContent =
-    `${getal} × ${tafel}`;
+  // Niveau 1 t/m 17: afzonderlijke tafels en mixen.
+  const tafel = pick(tablesForLevel(lvl));
+  const getal = r(1,10);
+  correctAnswer = getal * tafel;
+  qEl.textContent = `${getal} × ${tafel}`;
 }
 
 
@@ -1082,6 +811,11 @@ async function saveFinishedRound(
   promoted,
   mastered
 ) {
+
+  /*
+    Alleen bij promotie
+    verandert het niveau.
+  */
 
   if (
     promoted
@@ -1205,9 +939,7 @@ function startRun() {
           time <= 0
         ) {
 
-          endRun(
-            "tijd"
-          );
+          endRun(foutenOpRij >= MAX_FOUTEN_OP_RIJ ? "teveel_fouten" : "tijd");
         }
 
       },
@@ -1280,7 +1012,7 @@ async function endRun(
 
   /*
     Alleen een volledige ronde van 2 minuten
-    kan een niveau omhoog geven.
+    kan tot promotie of afronding leiden.
   */
 
   const voldoetAanEisen =
@@ -1288,8 +1020,14 @@ async function endRun(
     &&
     good >= MIN_GOED
     &&
-    percentage >= MIN_PERCENTAGE;
+    tries > 0
+    &&
+    good * 100 >= MIN_PERCENTAGE * tries;
 
+
+  /*
+    Promotie zolang er nog een volgend niveau is.
+  */
 
   const promoted =
     voldoetAanEisen
@@ -1298,8 +1036,10 @@ async function endRun(
 
 
   /*
-    Hoogste niveau is nu niveau 19.
-    Intern is dat index 18.
+    Hoogste niveau behaald:
+
+    Keer heeft 20 niveaus.
+    Intern is niveau 20 dus index 19.
   */
 
   const mastered =
@@ -1319,7 +1059,9 @@ async function endRun(
 
   /*
     Alleen een volledige ronde opslaan.
-    Na 5 fouten achter elkaar wordt niets opgeslagen.
+
+    Bij 5 fouten achter elkaar:
+    NIETS naar Sheets sturen.
   */
 
   if (
@@ -1389,7 +1131,7 @@ async function endRun(
   } else if (
     good >= MIN_GOED
     &&
-    percentage < MIN_PERCENTAGE
+    good * 100 < MIN_PERCENTAGE * tries
   ) {
 
     tekst +=
@@ -1398,7 +1140,7 @@ async function endRun(
   } else if (
     good < MIN_GOED
     &&
-    percentage >= MIN_PERCENTAGE
+    tries > 0 && good * 100 >= MIN_PERCENTAGE * tries
   ) {
 
     tekst +=
@@ -1529,7 +1271,8 @@ function submitAnswer() {
 
 
   /*
-    Na 5 fouten achter elkaar stopt de ronde.
+    Na 5 fouten achter elkaar:
+    ronde stoppen.
   */
 
   if (
