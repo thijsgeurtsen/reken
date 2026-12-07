@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Delen – adaptief</title>
 
   <style>
@@ -142,12 +143,16 @@
 <div class="box">
 
   <div class="top">
-    <a class="small" href="menu.html">← Menu</a>
+
+    <a class="small" href="menu.html">
+      ← Menu
+    </a>
 
     <div>
       <span class="pill" id="who">—</span>
       <span class="pill" id="whichClass">—</span>
     </div>
+
   </div>
 
   <h1>Delen</h1>
@@ -163,9 +168,19 @@
   </div>
 
   <div class="row">
-    <div>⏱ <span id="time">2:00</span></div>
-    <div>✅ <span id="good">0</span></div>
-    <div>📊 <span id="tries">0</span></div>
+
+    <div>
+      ⏱ <span id="time">2:00</span>
+    </div>
+
+    <div>
+      ✅ <span id="good">0</span>
+    </div>
+
+    <div>
+      📊 <span id="tries">0</span>
+    </div>
+
   </div>
 
   <div class="pill" id="level">
@@ -188,9 +203,11 @@
   <div id="feedback" class="feedback"></div>
 
   <div style="margin-top:1rem">
+
     <button id="startBtn" disabled>
       Start 2-minutentest
     </button>
+
   </div>
 
   <div id="result" class="result"></div>
@@ -240,8 +257,8 @@ if (
   !studentCode
 ) {
 
-  location.href =
-    "index.html";
+  location.href = "index.html";
+
 }
 
 
@@ -262,16 +279,14 @@ function dataKey() {
     + studentClass
     + "__"
     + studentId;
+
 }
 
 
 function getLocalData() {
 
   const raw =
-    localStorage.getItem(
-      dataKey()
-    );
-
+    localStorage.getItem(dataKey());
 
   if (!raw) {
 
@@ -283,8 +298,8 @@ function getLocalData() {
         deel:0
       }
     };
-  }
 
+  }
 
   try {
 
@@ -300,7 +315,9 @@ function getLocalData() {
         deel:0
       }
     };
+
   }
+
 }
 
 
@@ -310,6 +327,7 @@ function setLocalData(d) {
     dataKey(),
     JSON.stringify(d)
   );
+
 }
 
 
@@ -317,76 +335,71 @@ function setLocalData(d) {
    JSONP
 ========================================================= */
 
-let jsonpSeq =
-  0;
+let jsonpSeq = 0;
 
 
 function jsonp(url) {
 
-  return new Promise(
-    (resolve,reject) => {
+  return new Promise((resolve,reject) => {
 
-      const cb =
-        "__cb_"
-        + (++jsonpSeq)
-        + "_"
-        + Date.now();
+    const cb =
+      "__cb_"
+      + (++jsonpSeq)
+      + "_"
+      + Date.now();
 
-
-      const script =
-        document.createElement(
-          "script"
-        );
+    const script =
+      document.createElement("script");
 
 
-      const cleanup = () => {
+    const cleanup = () => {
 
-        try {
-          delete window[cb];
-        } catch(e) {}
+      try {
 
-        script.remove();
-      };
+        delete window[cb];
 
+      } catch(e) {}
 
-      window[cb] = data => {
+      script.remove();
 
-        cleanup();
-
-        resolve(data);
-      };
+    };
 
 
-      script.onerror = () => {
+    window[cb] = data => {
 
-        cleanup();
+      cleanup();
 
-        reject(
-          new Error(
-            "JSONP failed"
-          )
-        );
-      };
+      resolve(data);
+
+    };
 
 
-      const sep =
-        url.includes("?")
-          ? "&"
-          : "?";
+    script.onerror = () => {
 
+      cleanup();
 
-      script.src =
-        url
-        + sep
-        + "callback="
-        + encodeURIComponent(cb);
-
-
-      document.body.appendChild(
-        script
+      reject(
+        new Error("JSONP failed")
       );
-    }
-  );
+
+    };
+
+
+    const sep =
+      url.includes("?") ? "&" : "?";
+
+
+    script.src =
+      url
+      + sep
+      + "callback="
+      + encodeURIComponent(cb);
+
+
+    document.body.appendChild(script);
+
+  });
+
 }
 
 
@@ -401,11 +414,17 @@ async function sheetsGet(
 ) {
 
   return await jsonp(
+
     `${SHEETS_EXEC_URL}?action=get`
+
     + `&klas=${encodeURIComponent(klas)}`
+
     + `&naam=${encodeURIComponent(naam)}`
+
     + `&code=${encodeURIComponent(code)}`
+
   );
+
 }
 
 
@@ -424,28 +443,37 @@ async function sheetsFinishDeel(
 
   let url =
     `${SHEETS_EXEC_URL}?action=set`
+
     + `&klas=${encodeURIComponent(klas)}`
+
     + `&naam=${encodeURIComponent(naam)}`
+
     + `&code=${encodeURIComponent(code)}`
+
     + `&played=1`
+
     + `&promoted=${promoted ? 1 : 0}`
+
     + `&mastered=${mastered ? 1 : 0}`
+
     + `&game=deel`;
 
 
-  if (
-    promoted
-  ) {
+  /*
+    Alleen bij niveau omhoog
+    wordt het nieuwe niveau meegestuurd.
+  */
+
+  if (promoted) {
 
     url +=
       `&deel=${encodeURIComponent(deelLevel)}`;
+
   }
 
 
   const res =
-    await jsonp(
-      url
-    );
+    await jsonp(url);
 
 
   if (
@@ -456,10 +484,12 @@ async function sheetsFinishDeel(
     throw new Error(
       res?.error || "Opslaan mislukt"
     );
+
   }
 
 
   return res;
+
 }
 
 
@@ -467,27 +497,21 @@ async function sheetsFinishDeel(
    INSTELLINGEN
 ========================================================= */
 
-const MIN_GOED =
-  24;
+const MIN_GOED = 24;
 
-const MIN_PERCENTAGE =
-  90;
+const MIN_PERCENTAGE = 90;
 
-const FOUT_WACHTTIJD_MS =
-  700;
+const FOUT_WACHTTIJD_MS = 700;
 
-const MAX_FOUTEN_OP_RIJ =
-  5;
+const MAX_FOUTEN_OP_RIJ = 5;
 
-const SECONDS =
-  120;
+const SECONDS = 120;
 
 
 /* =========================================================
-   NIEUWE NIVEAUS
+   DELEN – 21 NIVEAUS
 
-   Eerst één deeltafel afzonderlijk.
-   Daarna alle eerder geoefende deeltafels gemengd.
+   Interne waarden: 0 t/m 20
 ========================================================= */
 
 const LEVELS = [
@@ -528,6 +552,8 @@ const LEVELS = [
 
   "Stipsommen met alle deeltafels",
 
+  "Delen door 10, 100 en 1.000",
+
   "Grotere deelsommen",
 
   "Delen t/m 100 – antwoord t/m 20"
@@ -540,96 +566,71 @@ const LEVELS = [
 ========================================================= */
 
 const qEl =
-  document.getElementById(
-    "question"
-  );
+  document.getElementById("question");
 
 const aEl =
-  document.getElementById(
-    "answer"
-  );
+  document.getElementById("answer");
 
 const fEl =
-  document.getElementById(
-    "feedback"
-  );
+  document.getElementById("feedback");
 
 const tEl =
-  document.getElementById(
-    "time"
-  );
+  document.getElementById("time");
 
 const goodEl =
-  document.getElementById(
-    "good"
-  );
+  document.getElementById("good");
 
 const triesEl =
-  document.getElementById(
-    "tries"
-  );
+  document.getElementById("tries");
 
 const levelEl =
-  document.getElementById(
-    "level"
-  );
+  document.getElementById("level");
 
 const startBtn =
-  document.getElementById(
-    "startBtn"
-  );
+  document.getElementById("startBtn");
 
 const sheetStatusEl =
-  document.getElementById(
-    "sheetStatus"
-  );
+  document.getElementById("sheetStatus");
 
 const resultEl =
-  document.getElementById(
-    "result"
-  );
+  document.getElementById("result");
 
 
 /* =========================================================
-   STATUS
+   SPELSTATUS
 ========================================================= */
 
-let running =
-  false;
+let running = false;
 
-let timer =
-  null;
+let timer = null;
 
-let foutTimer =
-  null;
+let foutTimer = null;
 
-let time =
-  SECONDS;
+let time = SECONDS;
 
-let good =
-  0;
+let good = 0;
 
-let tries =
-  0;
+let tries = 0;
 
-let correctAnswer =
-  0;
+let correctAnswer = 0;
 
-let antwoordGeblokkeerd =
-  false;
+let antwoordGeblokkeerd = false;
 
-let foutenOpRij =
-  0;
+let foutenOpRij = 0;
 
-let sheetsOk =
-  false;
+let sheetsOk = false;
 
 
 let levels = {
+
   plus:0,
+
   min:0,
+
   keer:0,
+
   deel:0
+
 };
 
 
@@ -637,9 +638,7 @@ let levels = {
    NIVEAU
 ========================================================= */
 
-function clampLevel(
-  lvl
-) {
+function clampLevel(lvl) {
 
   return Math.max(
     0,
@@ -648,6 +647,7 @@ function clampLevel(
       LEVELS.length - 1
     )
   );
+
 }
 
 
@@ -656,6 +656,7 @@ function getLevelIndex() {
   return clampLevel(
     levels.deel
   );
+
 }
 
 
@@ -664,9 +665,9 @@ function renderLevel() {
   const lvl =
     getLevelIndex();
 
-
   levelEl.textContent =
     `Niveau ${lvl + 1}: ${LEVELS[lvl]}`;
+
 }
 
 
@@ -678,37 +679,26 @@ function fmtTime() {
 
   tEl.textContent =
     `${Math.floor(time/60)}:`
-    + String(
-        time % 60
-      ).padStart(
-        2,
-        "0"
-      );
+    + String(time % 60).padStart(2,"0");
+
 }
 
 
-function r(
-  min,
-  max
-) {
+function r(min,max) {
 
   return Math.floor(
-    Math.random()
-    * (max-min+1)
+    Math.random() * (max-min+1)
   ) + min;
+
 }
 
 
-function pick(
-  arr
-) {
+function pick(arr) {
 
   return arr[
-    r(
-      0,
-      arr.length-1
-    )
+    r(0,arr.length-1)
   ];
+
 }
 
 
@@ -716,13 +706,9 @@ function pick(
    DEELTAFELS PER NIVEAU
 ========================================================= */
 
-function divisorsForLevel(
-  lvl
-) {
+function divisorsForLevel(lvl) {
 
-  switch(
-    lvl
-  ) {
+  switch(lvl) {
 
     case 0:
       return [2];
@@ -777,21 +763,22 @@ function divisorsForLevel(
 
     default:
       return [2,3,4,5,6,7,8,9,10];
+
   }
+
 }
 
 
 /* =========================================================
-   SOM MAKEN
+   SOMMEN MAKEN
 ========================================================= */
 
 function makeQuestion() {
 
-  if (
-    !running
-  ) {
+  if (!running) {
 
     return;
+
   }
 
 
@@ -803,33 +790,20 @@ function makeQuestion() {
      NIVEAU 18
      STIPSOMMEN
 
-     Voorbeeld:
+     Bijvoorbeeld:
      56 : ... = 8
-     antwoord = 7
+
+     Antwoord: 7
   ======================================================= */
 
-  if (
-    lvl === 17
-  ) {
+  if (lvl === 17) {
 
     const divisor =
-      pick(
-        [
-          2,3,4,5,6,7,8,9,10
-        ]
-      );
+      pick([2,3,4,5,6,7,8,9,10]);
 
-
-    /*
-      Geen 0.
-      Uitkomst is 1 t/m 10.
-    */
 
     const quotient =
-      r(
-        1,
-        10
-      );
+      r(1,10);
 
 
     const dividend =
@@ -845,38 +819,84 @@ function makeQuestion() {
 
 
     return;
+
   }
 
 
   /* =======================================================
      NIVEAU 19
+     DELEN DOOR 10, 100 EN 1.000
+
+     Voorbeelden:
+
+     70 : 10
+     340 : 10
+     800 : 100
+     2.300 : 100
+     6.000 : 1.000
+     42.000 : 1.000
+
+     Antwoorden van 1 t/m 99.
+     Geen kommagetallen.
+     Geen nulsommen.
+  ======================================================= */
+
+  if (lvl === 18) {
+
+    const divisor =
+      pick([10,100,1000]);
+
+
+    /*
+      Afwisselend antwoorden met
+      één of twee cijfers.
+    */
+
+    const quotient =
+      r(0,1) === 0
+        ? r(1,9)
+        : r(10,99);
+
+
+    const dividend =
+      divisor * quotient;
+
+
+    correctAnswer =
+      quotient;
+
+
+    qEl.textContent =
+      `${dividend.toLocaleString("nl-NL")} : ${divisor.toLocaleString("nl-NL")}`;
+
+
+    return;
+
+  }
+
+
+  /* =======================================================
+     NIVEAU 20
      GROTERE DEELSOMMEN
 
      Voorbeelden:
+
      450 : 5
      720 : 8
      630 : 7
   ======================================================= */
 
-  if (
-    lvl === 18
-  ) {
+  if (lvl === 19) {
 
     const divisor =
-      pick(
-        [
-          2,3,4,5,6,7,8,9,10
-        ]
-      );
+      pick([2,3,4,5,6,7,8,9,10]);
 
 
     const quotient =
-      pick(
-        [
-          10,20,30,40,50,
-          60,70,80,90
-        ]
-      );
+      pick([
+        10,20,30,40,50,
+        60,70,80,90
+      ]);
 
 
     const dividend =
@@ -892,58 +912,46 @@ function makeQuestion() {
 
 
     return;
+
   }
 
 
   /* =======================================================
-     NIVEAU 20
+     NIVEAU 21
      DELEN T/M 100
-     ANTWOORD T/M 20
+
+     Antwoord maximaal 20.
 
      Voorbeelden:
+
      84 : 7
      96 : 8
      100 : 5
   ======================================================= */
 
-  if (
-    lvl === 19
-  ) {
+  if (lvl === 20) {
 
     let divisor;
+
     let quotient;
+
     let dividend;
 
 
     do {
 
       divisor =
-        pick(
-          [
-            2,3,4,5,6,7,8,9,10
-          ]
-        );
+        pick([2,3,4,5,6,7,8,9,10]);
 
-
-      /*
-        Geen 0.
-        Antwoord maximaal 20.
-      */
 
       quotient =
-        r(
-          1,
-          20
-        );
+        r(1,20);
 
 
       dividend =
         divisor * quotient;
 
-
-    } while (
-      dividend > 100
-    );
+    } while (dividend > 100);
 
 
     correctAnswer =
@@ -955,6 +963,7 @@ function makeQuestion() {
 
 
     return;
+
   }
 
 
@@ -962,30 +971,20 @@ function makeQuestion() {
      NIVEAU 1 T/M 17
 
      Gewone deeltafels.
+     Antwoorden van 1 t/m 10.
+     Geen nulsommen.
   ======================================================= */
 
   const divisors =
-    divisorsForLevel(
-      lvl
-    );
+    divisorsForLevel(lvl);
 
 
   const divisor =
-    pick(
-      divisors
-    );
+    pick(divisors);
 
-
-  /*
-    Geen 0.
-    Uitkomst altijd 1 t/m 10.
-  */
 
   const quotient =
-    r(
-      1,
-      10
-    );
+    r(1,10);
 
 
   const dividend =
@@ -998,6 +997,7 @@ function makeQuestion() {
 
   qEl.textContent =
     `${dividend} : ${divisor}`;
+
 }
 
 
@@ -1005,32 +1005,24 @@ function makeQuestion() {
    FEEDBACK
 ========================================================= */
 
-function setFeedback(
-  text,
-  ok
-) {
+function setFeedback(text,ok) {
 
   fEl.textContent =
     text;
 
-
   fEl.className =
     "feedback "
-    + (
-      ok
-        ? "good"
-        : "bad"
-    );
+    + (ok ? "good" : "bad");
+
 }
 
 
 function clearFeedback() {
 
-  fEl.textContent =
-    "";
+  fEl.textContent = "";
 
-  fEl.className =
-    "feedback";
+  fEl.className = "feedback";
+
 }
 
 
@@ -1057,9 +1049,8 @@ function saveLocalDeelLevel() {
     levels.deel;
 
 
-  setLocalData(
-    d
-  );
+  setLocalData(d);
+
 }
 
 
@@ -1072,17 +1063,14 @@ async function saveFinishedRound(
   mastered
 ) {
 
-  if (
-    promoted
-  ) {
+  if (promoted) {
 
     saveLocalDeelLevel();
+
   }
 
 
-  if (
-    sheetsOk
-  ) {
+  if (sheetsOk) {
 
     await sheetsFinishDeel(
       studentClass,
@@ -1092,7 +1080,9 @@ async function saveFinishedRound(
       mastered,
       levels.deel
     );
+
   }
+
 }
 
 
@@ -1102,71 +1092,48 @@ async function saveFinishedRound(
 
 function startRun() {
 
-  if (
-    running
-  ) {
+  if (running) {
 
     return;
+
   }
 
 
-  clearTimeout(
-    foutTimer
-  );
+  clearTimeout(foutTimer);
 
 
-  running =
-    true;
+  running = true;
 
+  antwoordGeblokkeerd = false;
 
-  antwoordGeblokkeerd =
-    false;
+  foutenOpRij = 0;
 
+  time = SECONDS;
 
-  foutenOpRij =
-    0;
+  good = 0;
 
-
-  time =
-    SECONDS;
-
-
-  good =
-    0;
-
-
-  tries =
-    0;
+  tries = 0;
 
 
   fmtTime();
 
 
-  goodEl.textContent =
-    "0";
+  goodEl.textContent = "0";
 
-
-  triesEl.textContent =
-    "0";
+  triesEl.textContent = "0";
 
 
   clearFeedback();
 
 
-  resultEl.textContent =
-    "";
+  resultEl.textContent = "";
 
 
-  aEl.disabled =
-    false;
+  aEl.disabled = false;
 
+  startBtn.disabled = true;
 
-  startBtn.disabled =
-    true;
-
-
-  aEl.value =
-    "";
+  aEl.value = "";
 
 
   aEl.focus();
@@ -1175,91 +1142,69 @@ function startRun() {
   makeQuestion();
 
 
-  clearInterval(
-    timer
-  );
+  clearInterval(timer);
 
 
-  timer =
-    setInterval(
-      () => {
+  timer = setInterval(() => {
 
-        time--;
+    time--;
 
-
-        fmtTime();
+    fmtTime();
 
 
-        if (
-          time <= 0
-        ) {
+    if (time <= 0) {
 
-          endRun(
-            "tijd"
-          );
-        }
+      endRun(
+        foutenOpRij >= MAX_FOUTEN_OP_RIJ
+          ? "teveel_fouten"
+          : "tijd"
+      );
 
-      },
-      1000
-    );
+    }
+
+  },1000);
+
 }
 
 
 /* =========================================================
-   EINDE
+   EINDE VAN DE RONDE
 ========================================================= */
 
 async function endRun(
   reden = "tijd"
 ) {
 
-  if (
-    !running
-  ) {
+  if (!running) {
 
     return;
+
   }
 
 
-  running =
-    false;
+  running = false;
 
 
-  clearInterval(
-    timer
-  );
+  clearInterval(timer);
+
+  timer = null;
 
 
-  timer =
-    null;
+  clearTimeout(foutTimer);
+
+  foutTimer = null;
 
 
-  clearTimeout(
-    foutTimer
-  );
+  antwoordGeblokkeerd = true;
 
+  aEl.disabled = true;
 
-  foutTimer =
-    null;
-
-
-  antwoordGeblokkeerd =
-    true;
-
-
-  aEl.disabled =
-    true;
-
-
-  startBtn.disabled =
-    true;
+  startBtn.disabled = true;
 
 
   const percentage =
     tries > 0
-      ? Math.round(
-          (good / tries) * 100
-        )
+      ? Math.round((good / tries) * 100)
       : 0;
 
 
@@ -1268,8 +1213,8 @@ async function endRun(
 
 
   /*
-    Alleen een volledige ronde van twee minuten
-    kan tot niveau omhoog leiden.
+    Alleen niveau omhoog bij
+    een volledige ronde van 2 minuten.
   */
 
   const voldoetAanEisen =
@@ -1287,8 +1232,8 @@ async function endRun(
 
 
   /*
-    Hoogste niveau is niveau 20.
-    Intern is dat index 19.
+    Hoogste niveau is niveau 21.
+    Intern is dat index 20.
   */
 
   const mastered =
@@ -1297,23 +1242,22 @@ async function endRun(
     oldLevel === LEVELS.length - 1;
 
 
-  if (
-    promoted
-  ) {
+  if (promoted) {
 
     levels.deel =
       oldLevel + 1;
+
   }
 
 
   /*
-    Alleen een volledig uitgespeelde ronde opslaan.
-    Bij 5 fouten achter elkaar wordt niets opgeslagen.
+    Alleen een volledige ronde opslaan.
+
+    Bij 5 fouten achter elkaar
+    wordt niets opgeslagen.
   */
 
-  if (
-    reden === "tijd"
-  ) {
+  if (reden === "tijd") {
 
     sheetStatusEl.textContent =
       sheetsOk
@@ -1334,17 +1278,18 @@ async function endRun(
           ? "Sheets: opgeslagen ✅"
           : "Lokaal: opgeslagen ✅";
 
-
     } catch(e) {
 
       sheetStatusEl.textContent =
         "Sheets: opslaan mislukt ⚠️";
+
     }
 
   } else {
 
     sheetStatusEl.textContent =
       "Ronde afgebroken – niet opgeslagen";
+
   }
 
 
@@ -1353,24 +1298,18 @@ async function endRun(
     + `${percentage}% goed.`;
 
 
-  if (
-    reden === "teveel_fouten"
-  ) {
+  if (reden === "teveel_fouten") {
 
     tekst +=
       ` Ronde gestopt: ${MAX_FOUTEN_OP_RIJ} fouten achter elkaar. `
       + `Deze ronde is niet opgeslagen.`;
 
-  } else if (
-    mastered
-  ) {
+  } else if (mastered) {
 
     tekst +=
       " 🏆 Gefeliciteerd! Je hebt het hoogste niveau van Delen behaald!";
 
-  } else if (
-    promoted
-  ) {
+  } else if (promoted) {
 
     tekst +=
       " 🎉 Niveau omhoog!";
@@ -1397,6 +1336,7 @@ async function endRun(
 
     tekst +=
       ` Voor niveau omhoog heb je minimaal ${MIN_GOED} goed én ${MIN_PERCENTAGE}% nodig.`;
+
   }
 
 
@@ -1407,41 +1347,37 @@ async function endRun(
   renderLevel();
 
 
-  startBtn.disabled =
-    false;
+  startBtn.disabled = false;
+
 }
 
 
 /* =========================================================
-   ANTWOORD
+   ANTWOORD CONTROLEREN
 ========================================================= */
 
 function submitAnswer() {
 
   if (
-    !running
-    ||
+    !running ||
     antwoordGeblokkeerd
   ) {
 
     return;
+
   }
 
 
   const raw =
     aEl.value
       .trim()
-      .replace(
-        /[^0-9]/g,
-        ""
-      );
+      .replace(/[^0-9]/g,"");
 
 
-  if (
-    raw === ""
-  ) {
+  if (raw === "") {
 
     return;
+
   }
 
 
@@ -1449,31 +1385,22 @@ function submitAnswer() {
 
 
   triesEl.textContent =
-    String(
-      tries
-    );
+    String(tries);
 
 
   /* =======================================================
-     GOED
+     GOED ANTWOORD
   ======================================================= */
 
-  if (
-    Number(raw) ===
-    correctAnswer
-  ) {
+  if (Number(raw) === correctAnswer) {
 
     good++;
 
-
-    foutenOpRij =
-      0;
+    foutenOpRij = 0;
 
 
     goodEl.textContent =
-      String(
-        good
-      );
+      String(good);
 
 
     setFeedback(
@@ -1482,8 +1409,7 @@ function submitAnswer() {
     );
 
 
-    aEl.value =
-      "";
+    aEl.value = "";
 
 
     makeQuestion();
@@ -1493,22 +1419,20 @@ function submitAnswer() {
 
 
     return;
+
   }
 
 
   /* =======================================================
-     FOUT
+     FOUT ANTWOORD
   ======================================================= */
 
   foutenOpRij++;
 
 
-  antwoordGeblokkeerd =
-    true;
+  antwoordGeblokkeerd = true;
 
-
-  aEl.disabled =
-    true;
+  aEl.disabled = true;
 
 
   setFeedback(
@@ -1518,28 +1442,21 @@ function submitAnswer() {
 
 
   /*
-    Na 5 fouten achter elkaar stopt de ronde.
+    Na 5 fouten achter elkaar
+    stopt de ronde.
   */
 
-  if (
-    foutenOpRij >=
-    MAX_FOUTEN_OP_RIJ
-  ) {
+  if (foutenOpRij >= MAX_FOUTEN_OP_RIJ) {
 
-    foutTimer =
-      setTimeout(
-        () => {
+    foutTimer = setTimeout(() => {
 
-          endRun(
-            "teveel_fouten"
-          );
+      endRun("teveel_fouten");
 
-        },
-        FOUT_WACHTTIJD_MS
-      );
+    },FOUT_WACHTTIJD_MS);
 
 
     return;
+
   }
 
 
@@ -1547,41 +1464,32 @@ function submitAnswer() {
     Anders na 0,7 seconde verder.
   */
 
-  foutTimer =
-    setTimeout(
-      () => {
+  foutTimer = setTimeout(() => {
 
-        if (
-          !running
-        ) {
+    if (!running) {
 
-          return;
-        }
+      return;
+
+    }
 
 
-        clearFeedback();
+    clearFeedback();
 
 
-        aEl.value =
-          "";
+    aEl.value = "";
+
+    aEl.disabled = false;
+
+    antwoordGeblokkeerd = false;
 
 
-        aEl.disabled =
-          false;
+    makeQuestion();
 
 
-        antwoordGeblokkeerd =
-          false;
+    aEl.focus();
 
+  },FOUT_WACHTTIJD_MS);
 
-        makeQuestion();
-
-
-        aEl.focus();
-
-      },
-      FOUT_WACHTTIJD_MS
-    );
 }
 
 
@@ -1589,18 +1497,15 @@ function submitAnswer() {
    EVENTS
 ========================================================= */
 
-aEl.addEventListener(
-  "keydown",
-  e => {
+aEl.addEventListener("keydown",e => {
 
-    if (
-      e.key === "Enter"
-    ) {
+  if (e.key === "Enter") {
 
-      submitAnswer();
-    }
+    submitAnswer();
+
   }
-);
+
+});
 
 
 startBtn.addEventListener(
@@ -1625,24 +1530,17 @@ startBtn.addEventListener(
   levels = {
 
     plus:
-      Number(
-        d.levels?.plus
-      ) || 0,
+      Number(d.levels?.plus) || 0,
 
     min:
-      Number(
-        d.levels?.min
-      ) || 0,
+      Number(d.levels?.min) || 0,
 
     keer:
-      Number(
-        d.levels?.keer
-      ) || 0,
+      Number(d.levels?.keer) || 0,
 
     deel:
-      Number(
-        d.levels?.deel
-      ) || 0
+      Number(d.levels?.deel) || 0
+
   };
 
 
@@ -1657,8 +1555,7 @@ startBtn.addEventListener(
 
 (async function initSheets() {
 
-  startBtn.disabled =
-    true;
+  startBtn.disabled = true;
 
 
   sheetStatusEl.textContent =
@@ -1676,45 +1573,36 @@ startBtn.addEventListener(
 
 
     if (
-      !res
-      ||
-      res.ok !== true
-      ||
+      !res ||
+      res.ok !== true ||
       !res.levels
     ) {
 
       throw new Error(
         "Ongeldig antwoord"
       );
+
     }
 
 
     levels = {
 
       plus:
-        Number(
-          res.levels.plus
-        ) || 0,
+        Number(res.levels.plus) || 0,
 
       min:
-        Number(
-          res.levels.min
-        ) || 0,
+        Number(res.levels.min) || 0,
 
       keer:
-        Number(
-          res.levels.keer
-        ) || 0,
+        Number(res.levels.keer) || 0,
 
       deel:
-        Number(
-          res.levels.deel
-        ) || 0
+        Number(res.levels.deel) || 0
+
     };
 
 
-    sheetsOk =
-      true;
+    sheetsOk = true;
 
 
     sheetStatusEl.textContent =
@@ -1726,32 +1614,31 @@ startBtn.addEventListener(
 
 
     d.levels = {
+
       ...d.levels,
+
       ...levels
+
     };
 
 
-    setLocalData(
-      d
-    );
-
+    setLocalData(d);
 
   } catch(e) {
 
-    sheetsOk =
-      false;
+    sheetsOk = false;
 
 
     sheetStatusEl.textContent =
       "Kon niveau niet laden uit Sheets.";
+
   }
 
 
   renderLevel();
 
 
-  startBtn.disabled =
-    false;
+  startBtn.disabled = false;
 
 })();
 
