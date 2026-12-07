@@ -122,10 +122,7 @@
 
       <h1>Rekenen – menu</h1>
 
-      <div
-        class="status"
-        id="sheetStatus"
-      >
+      <div class="status" id="sheetStatus">
         Sheets: verbinden…
       </div>
 
@@ -133,17 +130,11 @@
 
     <div>
 
-      <span
-        class="pill"
-        id="who"
-      >
+      <span class="pill" id="who">
         Leerling: —
       </span>
 
-      <span
-        class="pill"
-        id="whichClass"
-      >
+      <span class="pill" id="whichClass">
         Klas: —
       </span>
 
@@ -160,17 +151,11 @@
 
       <h2>Optellen +</h2>
 
-      <div
-        class="lvl"
-        id="lvlPlus"
-      >
+      <div class="lvl" id="lvlPlus">
         Niveau: laden…
       </div>
 
-      <a
-        class="btn primary"
-        href="plus.html"
-      >
+      <a class="btn primary" href="plus.html">
         Start optellen
       </a>
 
@@ -183,17 +168,11 @@
 
       <h2>Aftrekken -</h2>
 
-      <div
-        class="lvl"
-        id="lvlMin"
-      >
+      <div class="lvl" id="lvlMin">
         Niveau: laden…
       </div>
 
-      <a
-        class="btn primary"
-        href="min.html"
-      >
+      <a class="btn primary" href="min.html">
         Start aftrekken
       </a>
 
@@ -206,17 +185,11 @@
 
       <h2>Keer ×</h2>
 
-      <div
-        class="lvl"
-        id="lvlKeer"
-      >
+      <div class="lvl" id="lvlKeer">
         Niveau: laden…
       </div>
 
-      <a
-        class="btn primary"
-        href="keer.html"
-      >
+      <a class="btn primary" href="keer.html">
         Start keersommen
       </a>
 
@@ -229,17 +202,11 @@
 
       <h2>Delen :</h2>
 
-      <div
-        class="lvl"
-        id="lvlDeel"
-      >
+      <div class="lvl" id="lvlDeel">
         Niveau: laden…
       </div>
 
-      <a
-        class="btn primary"
-        href="deel.html"
-      >
+      <a class="btn primary" href="deel.html">
         Start deelsommen
       </a>
 
@@ -250,10 +217,7 @@
 
   <div class="sep"></div>
 
-  <a
-    class="link"
-    href="index.html"
-  >
+  <a class="link" href="index.html">
     Andere leerling kiezen
   </a>
 
@@ -307,8 +271,8 @@ if (
   !studentCode
 ) {
 
-  location.href =
-    "index.html";
+  location.href = "index.html";
+
 }
 
 
@@ -316,16 +280,11 @@ if (
    LEERLING TONEN
 ========================================================= */
 
-document
-  .getElementById("who")
-  .textContent =
-    `Leerling: ${studentId}`;
+document.getElementById("who").textContent =
+  `Leerling: ${studentId}`;
 
-
-document
-  .getElementById("whichClass")
-  .textContent =
-    `Klas: ${studentClass}`;
+document.getElementById("whichClass").textContent =
+  `Klas: ${studentClass}`;
 
 
 /* =========================================================
@@ -338,15 +297,14 @@ function dataKey() {
     + studentClass
     + "__"
     + studentId;
+
 }
 
 
 function getLocalData() {
 
   const raw =
-    localStorage.getItem(
-      dataKey()
-    );
+    localStorage.getItem(dataKey());
 
 
   if (!raw) {
@@ -359,6 +317,7 @@ function getLocalData() {
         deel:0
       }
     };
+
   }
 
 
@@ -376,18 +335,19 @@ function getLocalData() {
         deel:0
       }
     };
+
   }
+
 }
 
 
-function setLocalData(
-  data
-) {
+function setLocalData(data) {
 
   localStorage.setItem(
     dataKey(),
     JSON.stringify(data)
   );
+
 }
 
 
@@ -395,120 +355,90 @@ function setLocalData(
    JSONP
 ========================================================= */
 
-let jsonpSeq =
-  0;
+let jsonpSeq = 0;
 
 
-function jsonp(
-  url
-) {
+function jsonp(url) {
 
-  return new Promise(
-    (resolve,reject) => {
+  return new Promise((resolve,reject) => {
 
-      const callbackName =
-        "__cb_"
-        + (++jsonpSeq)
-        + "_"
-        + Date.now();
+    const callbackName =
+      "__cb_"
+      + (++jsonpSeq)
+      + "_"
+      + Date.now();
 
 
-      const script =
-        document.createElement(
-          "script"
-        );
+    const script =
+      document.createElement("script");
 
 
-      let timeout =
-        null;
+    let timeout = null;
 
 
-      const cleanup = () => {
+    const cleanup = () => {
 
-        clearTimeout(
-          timeout
-        );
+      clearTimeout(timeout);
 
+      try {
 
-        try {
+        delete window[callbackName];
 
-          delete window[
-            callbackName
-          ];
+      } catch(e) {}
 
-        } catch(e) {}
+      script.remove();
 
-
-        script.remove();
-      };
+    };
 
 
-      window[
-        callbackName
-      ] =
-        data => {
+    window[callbackName] = data => {
 
-          cleanup();
+      cleanup();
 
-          resolve(
-            data
-          );
-        };
+      resolve(data);
+
+    };
 
 
-      script.onerror =
-        () => {
+    script.onerror = () => {
 
-          cleanup();
+      cleanup();
 
-          reject(
-            new Error(
-              "JSONP failed"
-            )
-          );
-        };
-
-
-      const separator =
-        url.includes("?")
-          ? "&"
-          : "?";
-
-
-      script.src =
-        url
-        + separator
-        + "callback="
-        + encodeURIComponent(
-            callbackName
-          )
-        + "&_="
-        + Date.now();
-
-
-      timeout =
-        setTimeout(
-          () => {
-
-            cleanup();
-
-            reject(
-              new Error(
-                "Timeout"
-              )
-            );
-
-          },
-          10000
-        );
-
-
-      document.body.appendChild(
-        script
+      reject(
+        new Error("JSONP failed")
       );
 
-    }
-  );
+    };
+
+
+    const separator =
+      url.includes("?") ? "&" : "?";
+
+
+    script.src =
+      url
+      + separator
+      + "callback="
+      + encodeURIComponent(callbackName)
+      + "&_="
+      + Date.now();
+
+
+    timeout = setTimeout(() => {
+
+      cleanup();
+
+      reject(
+        new Error("Timeout")
+      );
+
+    },10000);
+
+
+    document.body.appendChild(script);
+
+  });
+
 }
 
 
@@ -524,14 +454,16 @@ async function sheetsGet(
 
   const url =
     `${SHEETS_EXEC_URL}?action=get`
+
     + `&klas=${encodeURIComponent(klas)}`
+
     + `&naam=${encodeURIComponent(naam)}`
+
     + `&code=${encodeURIComponent(code)}`;
 
 
-  return await jsonp(
-    url
-  );
+  return await jsonp(url);
+
 }
 
 
@@ -653,7 +585,7 @@ const KEER_NAMES = [
 
 
 /* =========================================================
-   DELEN – 20 NIVEAUS
+   DELEN – 21 NIVEAUS
 ========================================================= */
 
 const DEEL_NAMES = [
@@ -694,6 +626,8 @@ const DEEL_NAMES = [
 
   "stipsommen met alle deeltafels",
 
+  "delen door 10, 100 en 1.000",
+
   "grotere deelsommen",
 
   "delen t/m 100 – antwoord t/m 20"
@@ -711,28 +645,25 @@ function clamp(
 ) {
 
   let n =
-    Number(
-      number
-    ) || 0;
+    Number(number) || 0;
 
 
-  if (
-    n < 0
-  ) {
+  if (n < 0) {
 
     n = 0;
+
   }
 
 
-  if (
-    n > max
-  ) {
+  if (n > max) {
 
     n = max;
+
   }
 
 
   return n;
+
 }
 
 
@@ -740,9 +671,7 @@ function clamp(
    NIVEAUS TONEN
 ========================================================= */
 
-function render(
-  levels
-) {
+function render(levels) {
 
   const plus =
     clamp(
@@ -772,28 +701,21 @@ function render(
     );
 
 
-  document
-    .getElementById("lvlPlus")
-    .textContent =
-      `Niveau ${plus + 1}: ${PLUS_NAMES[plus]}`;
+  document.getElementById("lvlPlus").textContent =
+    `Niveau ${plus + 1}: ${PLUS_NAMES[plus]}`;
 
 
-  document
-    .getElementById("lvlMin")
-    .textContent =
-      `Niveau ${min + 1}: ${MIN_NAMES[min]}`;
+  document.getElementById("lvlMin").textContent =
+    `Niveau ${min + 1}: ${MIN_NAMES[min]}`;
 
 
-  document
-    .getElementById("lvlKeer")
-    .textContent =
-      `Niveau ${keer + 1}: ${KEER_NAMES[keer]}`;
+  document.getElementById("lvlKeer").textContent =
+    `Niveau ${keer + 1}: ${KEER_NAMES[keer]}`;
 
 
-  document
-    .getElementById("lvlDeel")
-    .textContent =
-      `Niveau ${deel + 1}: ${DEEL_NAMES[deel]}`;
+  document.getElementById("lvlDeel").textContent =
+    `Niveau ${deel + 1}: ${DEEL_NAMES[deel]}`;
+
 }
 
 
@@ -827,31 +749,22 @@ function renderFromLocalFirst() {
   levels = {
 
     plus:
-      Number(
-        data.levels?.plus
-      ) || 0,
+      Number(data.levels?.plus) || 0,
 
     min:
-      Number(
-        data.levels?.min
-      ) || 0,
+      Number(data.levels?.min) || 0,
 
     keer:
-      Number(
-        data.levels?.keer
-      ) || 0,
+      Number(data.levels?.keer) || 0,
 
     deel:
-      Number(
-        data.levels?.deel
-      ) || 0
+      Number(data.levels?.deel) || 0
 
   };
 
 
-  render(
-    levels
-  );
+  render(levels);
+
 }
 
 
@@ -862,9 +775,7 @@ function renderFromLocalFirst() {
 async function loadFromSheets() {
 
   const status =
-    document.getElementById(
-      "sheetStatus"
-    );
+    document.getElementById("sheetStatus");
 
 
   status.textContent =
@@ -882,42 +793,31 @@ async function loadFromSheets() {
 
 
     if (
-      !result
-      ||
-      result.ok !== true
-      ||
+      !result ||
+      result.ok !== true ||
       !result.levels
     ) {
 
       throw new Error(
-        result?.error
-        ||
-        "Ongeldig antwoord"
+        result?.error || "Ongeldig antwoord"
       );
+
     }
 
 
     levels = {
 
       plus:
-        Number(
-          result.levels.plus
-        ) || 0,
+        Number(result.levels.plus) || 0,
 
       min:
-        Number(
-          result.levels.min
-        ) || 0,
+        Number(result.levels.min) || 0,
 
       keer:
-        Number(
-          result.levels.keer
-        ) || 0,
+        Number(result.levels.keer) || 0,
 
       deel:
-        Number(
-          result.levels.deel
-        ) || 0
+        Number(result.levels.deel) || 0
 
     };
 
@@ -927,19 +827,18 @@ async function loadFromSheets() {
 
 
     local.levels = {
+
       ...local.levels,
+
       ...levels
+
     };
 
 
-    setLocalData(
-      local
-    );
+    setLocalData(local);
 
 
-    render(
-      levels
-    );
+    render(levels);
 
 
     status.textContent =
@@ -953,7 +852,9 @@ async function loadFromSheets() {
 
     status.textContent =
       "Sheets: niet bereikbaar – lokale niveaus gebruikt.";
+
   }
+
 }
 
 
