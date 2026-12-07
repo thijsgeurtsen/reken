@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Optellen – adaptief</title>
+
+  <style>
+    body{
+      font-family:system-ui,sans-serif;
+      background:#f4f6ff;
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .box{
+      background:#fff;
+      padding:2.2rem 2.4rem;
+      border-radius:1.5rem;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+      max-width:760px;
+      width:95%;
+      text-align:center;
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+      margin-bottom:1rem;
+      flex-wrap:wrap;
+    }
+
+    a.small{
+      color:#4f46e5;
+      text-decoration:none;
+      font-weight:800;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:.35rem .7rem;
+      border-radius:999px;
+      background:#eef2ff;
+      font-weight:900;
+    }
+
+    h1{
+      margin:.2rem 0 .2rem;
+    }
+
+    .sub{
+      color:#555;
+      margin:0 0 .75rem;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:.8rem;
+      flex-wrap:wrap;
+      margin:1rem 0;
+      font-weight:900;
+    }
+
+    .q{
+      font-size:3rem;
+      margin:1rem 0;
+      min-height:3rem;
+    }
+
+    .q small{
+      font-size:1.2rem;
+      color:#666;
+      font-weight:800;
+    }
+
+    #ans{
+      font-size:1.6rem;
+      padding:.5rem .9rem;
+      width:240px;
+      text-align:center;
+      border-radius:.9rem;
+      border:2px solid #ccc;
+      outline:none;
+    }
+
+    #ans:focus{
+      border-color:#4f46e5;
+      box-shadow:0 0 0 3px rgba(79,70,229,.15);
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    /* =====================================================
+       SPLITSSCHEMA
+    ===================================================== */
+
+    .split-wrap{
+      width:270px;
+      height:220px;
+      position:relative;
+      margin:0 auto;
+    }
+
+    .split-lines{
+      position:absolute;
+      left:0;
+      top:0;
+      width:270px;
+      height:220px;
+      z-index:1;
+    }
+
+    .split-box{
+      width:74px;
+      height:64px;
+      border:3px solid #222;
+      background:#fff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:2rem;
+      font-weight:800;
+      position:absolute;
+      box-sizing:border-box;
+      z-index:2;
+    }
+
+    .split-top{
+      left:98px;
+      top:5px;
+    }
+
+    .split-left{
+      left:35px;
+      top:145px;
+    }
+
+    .split-right{
+      left:161px;
+      top:145px;
+    }
+
+    .split-input{
+      width:74px;
+      height:64px;
+      border:3px solid #4f46e5;
+      background:#fff;
+      font-size:2rem;
+      font-weight:800;
+      text-align:center;
+      position:absolute;
+      left:161px;
+      top:145px;
+      box-sizing:border-box;
+      z-index:3;
+      outline:none;
+      padding:0;
+    }
+
+    .split-input:focus{
+      box-shadow:0 0 0 4px rgba(79,70,229,.15);
+    }
+
+    button{
+      padding:.8rem 1.3rem;
+      border:none;
+      border-radius:999px;
+      background:#4f46e5;
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    button:disabled{
+      background:#bbb;
+      cursor:default;
+    }
+
+    .feedback{
+      min-height:1.4rem;
+      margin-top:.5rem;
+      font-weight:900;
+    }
+
+    .good{
+      color:#16a34a;
+    }
+
+    .bad{
+      color:#dc2626;
+    }
+
+    .result{
+      margin-top:1rem;
+      font-weight:900;
+      line-height:1.5;
+    }
+
+    .smalltxt{
+      font-size:.85rem;
+      color:#666;
+    }
+  </style>
+</head>
+
+
+<body>
+
+<div class="box">
+
+  <div class="top">
+
+    <a
+      class="small"
+      href="menu.html"
+    >
+      ← Menu
+    </a>
+
+    <div>
+
+      <span
+        class="pill"
+        id="who"
+      >
+        —
+      </span>
+
+      <span
+        class="pill"
+        id="whichClass"
+      >
+        —
+      </span>
+
+    </div>
+
+  </div>
+
+
+  <h1>
+    Optellen
+  </h1>
+
+
+  <p class="sub">
+    Niveau omhoog bij
+    <b>24 goed én minimaal 90%</b>
+    in 2 minuten.
+  </p>
+
+
+  <div
+    class="smalltxt"
+    role="status" id="sheetStatus"
+  >
+    Sheets: verbinden…
+  </div>
+
+
+  <div class="row">
+
+    <div>
+      ⏱ <span id="time">2:00</span>
+    </div>
+
+    <div>
+      ✅ <span id="good">0</span>
+    </div>
+
+    <div>
+      📊 <span id="tries">0</span>
+    </div>
+
+  </div>
+
+
+  <div
+    class="pill"
+    id="level"
+  >
+    Niveau: laden…
+  </div>
+
+
+  <div
+    class="q"
+    id="q"
+  >
+    Druk op start
+  </div>
+
+
+  <input
+    id="ans"
+    type="number"
+    inputmode="numeric"
+    placeholder="antwoord"
+    disabled
+  >
+
+
+  <div
+    id="fb"
+    class="feedback"
+  ></div>
+
+
+  <div style="margin-top:1rem">
+
+    <button
+      id="start"
+      disabled
+    >
+      Start 2-minutentest
+    </button>
+
+  </div>
+
+
+  <div
+    id="res"
+    class="result"
+  ></div>
+
+</div>
+
+
+<script src="instellingen.js"></script>
+<script src="ronde.js"></script>
+<script>
+
+/* =========================================================
+   OPSLAG
+========================================================= */
+
+const STORAGE_CURRENT =
+  "rekenen_current_student_v1";
+
+const STORAGE_CLASS =
+  "rekenen_current_class_v1";
+
+const STORAGE_CODE =
+  "rekenen_current_code_v1";
+
+
+const studentId =
+  (localStorage.getItem(STORAGE_CURRENT) || "").trim();
+
+const studentClass =
+  (localStorage.getItem(STORAGE_CLASS) || "").trim();
+
+const studentCode =
+  (localStorage.getItem(STORAGE_CODE) || "").trim();
+
+
+if (
+  !studentId ||
+  !studentClass ||
+  !studentCode
+) {
+
+  location.href =
+    "index.html";
+}
+
+
+document
+  .getElementById("who")
+  .textContent =
+    `Leerling: ${studentId}`;
+
+
+document
+  .getElementById("whichClass")
+  .textContent =
+    `Klas: ${studentClass}`;
+
+
+/* =========================================================
+   INSTELLINGEN
+========================================================= */
+
+
+const FOUT_WACHTTIJD_MS =
+  700;
+
+const MAX_FOUTEN_OP_RIJ =
+  5;
+
+const SECONDS =
+  120;
+
+const DOTS =
+  "…";
+
+
+/* =========================================================
+   PLUS-NIVEAUS
+
+   13 zichtbare niveaus
+   interne index: 0 t/m 12
+========================================================= */
+
+const LEVELS = [
+
+  {
+    name:
+      "Niveau 1: optellen t/m 10"
+  },
+
+  {
+    name:
+      "Niveau 2: splitsingen t/m 10"
+  },
+
+  {
+    name:
+      "Niveau 3: stipsommen t/m 10"
+  },
+
+  {
+    name:
+      "Niveau 4: tussen 10 en 20 (14 + 3)"
+  },
+
+  {
+    name:
+      "Niveau 5: vriendjes van 10"
+  },
+
+  {
+    name:
+      "Niveau 6: t/m 20 met overschrijding (8 + 5)"
+  },
+
+  {
+    name:
+      "Niveau 7: stipsommen t/m 20"
+  },
+
+  {
+    name:
+      "Niveau 8: t/m 100 – tientallen (40 + 20)"
+  },
+
+  {
+    name:
+      "Niveau 9: tientallen bij tiental+eenheid (43 + 20)"
+  },
+
+  {
+    name:
+      "Niveau 10: eenheden zonder overschrijding (43 + 3)"
+  },
+
+  {
+    name:
+      "Niveau 11: eenheden met overschrijding (58 + 6)"
+  },
+
+  {
+    name:
+      "Niveau 12: tiental+eenheid zonder overschrijding (42 + 14)"
+  },
+
+  {
+    name:
+      "Niveau 13: tiental+eenheid met overschrijding (48 + 24)"
+  }
+
+];
+
+
+/* =========================================================
+   ELEMENTEN
+========================================================= */
+
+const timeEl =
+  document.getElementById(
+    "time"
+  );
+
+const goodEl =
+  document.getElementById(
+    "good"
+  );
+
+const triesEl =
+  document.getElementById(
+    "tries"
+  );
+
+const levelEl =
+  document.getElementById(
+    "level"
+  );
+
+const qEl =
+  document.getElementById(
+    "q"
+  );
+
+const ansEl =
+  document.getElementById(
+    "ans"
+  );
+
+const fbEl =
+  document.getElementById(
+    "fb"
+  );
+
+const resEl =
+  document.getElementById(
+    "res"
+  );
+
+const startBtn =
+  document.getElementById(
+    "start"
+  );
+
+const sheetStatusEl =
+  document.getElementById(
+    "sheetStatus"
+  );
+
+
+/* =========================================================
+   SPELSTATUS
+========================================================= */
+
+let timer =
+  null;
+
+let foutTimer =
+  null;
+
+let t =
+  SECONDS;
+
+let good =
+  0;
+
+let tries =
+  0;
+
+let correct =
+  0;
+
+let active =
+  false;
+
+let antwoordGeblokkeerd =
+  false;
+
+let foutenOpRij =
+  0;
+
+let sheetsOk =
+  false;
+
+
+let levels = {
+  plus:0,
+  min:0,
+  keer:0,
+  deel:0
+};
+
+
+/* =========================================================
+   NIVEAU
+========================================================= */
+
+function clampLevel(
+  n
+) {
+
+  return Math.min(
+    Math.max(
+      0,
+      Number(n) || 0
+    ),
+    LEVELS.length - 1
+  );
+}
+
+
+function getLevelIndex() {
+
+  return clampLevel(
+    levels.plus
+  );
+}
+
+
+function renderLevel() {
+
+  const i =
+    getLevelIndex();
+
+
+  levelEl.textContent =
+    LEVELS[i].name;
+}
+
+
+/* =========================================================
+   HULPFUNCTIES
+========================================================= */
+
+function fmt(
+  s
+) {
+
+  return Math.floor(
+    s / 60
+  )
+  + ":"
+  + String(
+      s % 60
+    ).padStart(
+      2,
+      "0"
+    );
+}
+
+
+function r(
+  min,
+  max
+) {
+
+  return Math.floor(
+    Math.random()
+    * (max - min + 1)
+  ) + min;
+}
+
+
+function tryLoop(
+  makeFn,
+  okFn
+) {
+
+  for (
+    let k = 0;
+    k < 300;
+    k++
+  ) {
+
+    const v =
+      makeFn();
+
+
+    if (
+      okFn(v)
+    ) {
+
+      return v;
+    }
+  }
+
+
+  return makeFn();
+}
+
+
+/* =========================================================
+   SPLITSSCHEMA MAKEN
+========================================================= */
+
+function makeSplitHtml(
+  whole,
+  left
+) {
+
+  return `
+    <div class="split-wrap">
+
+      <svg
+        class="split-lines"
+        viewBox="0 0 270 220"
+        aria-hidden="true"
+      >
+        <line
+          x1="135"
+          y1="68"
+          x2="72"
+          y2="145"
+          stroke="#222"
+          stroke-width="3"
+        />
+
+        <line
+          x1="135"
+          y1="68"
+          x2="198"
+          y2="145"
+          stroke="#222"
+          stroke-width="3"
+        />
+      </svg>
+
+      <div
+        class="split-box split-top"
+      >
+        ${whole}
+      </div>
+
+      <div
+        class="split-box split-left"
+      >
+        ${left}
+      </div>
+
+      <input
+        id="splitAns"
+        class="split-input"
+        type="number"
+        inputmode="numeric"
+        aria-label="Ontbrekend deel"
+        autocomplete="off"
+      >
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   SOMMEN MAKEN
+========================================================= */
+
+function makeQuestionForLevel(
+  level
+) {
+
+  let a =
+    0;
+
+
+  /* =======================================================
+     NIVEAU 1
+     OPTELLEN T/M 10
+  ======================================================= */
+
+  if (
+    level === 0
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(0,10),
+          b:r(0,10)
+        }),
+        x =>
+          x.a + x.b <= 10
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 2
+     SPLITSINGEN T/M 10
+
+          6
+         / \
+        3   □
+
+     Altijd:
+     - geheel boven
+     - gegeven deel linksonder
+     - antwoord rechtsonder
+  ======================================================= */
+
+  if (
+    level === 1
+  ) {
+
+    const whole =
+      r(
+        2,
+        10
+      );
+
+
+    const left =
+      r(
+        0,
+        whole
+      );
+
+
+    return {
+      type:"split",
+      html:
+        makeSplitHtml(
+          whole,
+          left
+        ),
+      answer:
+        whole - left
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 3
+     STIPSOMMEN T/M 10
+  ======================================================= */
+
+  if (
+    level === 2
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(0,9),
+          target:r(1,10)
+        }),
+        x =>
+          x.target > x.a
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${DOTS} = ${p.target}`
+        + `<br><small>Wat moet erbij?</small>`,
+      answer:
+        p.target - p.a
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 4
+     10 T/M 20
+  ======================================================= */
+
+  if (
+    level === 3
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(10,19),
+          b:r(1,10)
+        }),
+        x =>
+          x.a + x.b >= 11
+          &&
+          x.a + x.b <= 20
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 5
+     VRIENDJES VAN 10
+  ======================================================= */
+
+  if (
+    level === 4
+  ) {
+
+    a =
+      r(
+        1,
+        9
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${a} + ${DOTS} = 10`
+        + `<br><small>Vriendjes van 10</small>`,
+      answer:
+        10 - a
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 6
+     T/M 20 MET OVERSCHRIJDING
+  ======================================================= */
+
+  if (
+    level === 5
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(1,9),
+          b:r(1,9)
+        }),
+        x =>
+          x.a + x.b >= 11
+          &&
+          x.a + x.b <= 20
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 7
+     STIPSOMMEN T/M 20
+  ======================================================= */
+
+  if (
+    level === 6
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(0,19),
+          target:r(1,20)
+        }),
+        x =>
+          x.target > x.a
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${DOTS} = ${p.target}`
+        + `<br><small>Wat moet erbij?</small>`,
+      answer:
+        p.target - p.a
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 8
+     TIENTALLEN T/M 100
+  ======================================================= */
+
+  if (
+    level === 7
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(1,9) * 10,
+          b:r(1,9) * 10
+        }),
+        x =>
+          x.a + x.b <= 100
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 9
+     43 + 20
+  ======================================================= */
+
+  if (
+    level === 8
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(10,99),
+          b:r(1,9) * 10
+        }),
+        x =>
+          x.a % 10 !== 0
+          &&
+          x.a + x.b <= 100
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 10
+     43 + 3
+  ======================================================= */
+
+  if (
+    level === 9
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(10,99),
+          b:r(1,9)
+        }),
+        x =>
+          x.a % 10 !== 0
+          &&
+          (x.a % 10) + x.b <= 9
+          &&
+          x.a + x.b <= 100
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 11
+     58 + 6
+  ======================================================= */
+
+  if (
+    level === 10
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(10,99),
+          b:r(1,9)
+        }),
+        x =>
+          x.a % 10 !== 0
+          &&
+          (x.a % 10) + x.b >= 10
+          &&
+          x.a + x.b <= 100
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 12
+     42 + 14
+  ======================================================= */
+
+  if (
+    level === 11
+  ) {
+
+    const p =
+      tryLoop(
+        () => ({
+          a:r(10,99),
+          b:r(10,99)
+        }),
+        x =>
+          x.a % 10 !== 0
+          &&
+          x.b % 10 !== 0
+          &&
+          (x.a % 10) + (x.b % 10) <= 9
+          &&
+          x.a + x.b <= 100
+      );
+
+
+    return {
+      type:"normal",
+      html:
+        `${p.a} + ${p.b} = ?`,
+      answer:
+        p.a + p.b
+    };
+  }
+
+
+  /* =======================================================
+     NIVEAU 13
+     48 + 24
+  ======================================================= */
+
+  const p =
+    tryLoop(
+      () => ({
+        a:r(10,99),
+        b:r(10,99)
+      }),
+      x =>
+        x.a % 10 !== 0
+        &&
+        x.b % 10 !== 0
+        &&
+        (x.a % 10) + (x.b % 10) >= 10
+        &&
+        x.a + x.b <= 100
+    );
+
+
+  return {
+    type:"normal",
+    html:
+      `${p.a} + ${p.b} = ?`,
+    answer:
+      p.a + p.b
+  };
+}
+
+
+/* =========================================================
+   HUIDIG INVULVAK
+========================================================= */
+
+function getCurrentInput() {
+
+  if (
+    getLevelIndex() === 1
+  ) {
+
+    return document.getElementById(
+      "splitAns"
+    );
+  }
+
+
+  return ansEl;
+}
+
+
+/* =========================================================
+   NIEUWE SOM
+========================================================= */
+
+function newQ() {
+
+  if (
+    !active
+  ) {
+
+    return;
+  }
+
+
+  const q =
+    makeQuestionForLevel(
+      getLevelIndex()
+    );
+
+
+  correct =
+    q.answer;
+
+
+  qEl.innerHTML =
+    q.html;
+
+
+  fbEl.textContent =
+    "";
+
+  fbEl.className =
+    "feedback";
+
+
+  /*
+    Bij splitsingen zit het invulvak
+    in het splitschema zelf.
+  */
+
+  if (
+    q.type === "split"
+  ) {
+
+    ansEl.classList.add(
+      "hidden"
+    );
+
+
+    ansEl.disabled =
+      true;
+
+
+    const splitInput =
+      document.getElementById(
+        "splitAns"
+      );
+
+
+    splitInput.disabled =
+      false;
+
+
+    splitInput.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+
+    antwoordGeblokkeerd =
+      false;
+
+
+    splitInput.focus();
+
+
+  } else {
+
+    ansEl.classList.remove(
+      "hidden"
+    );
+
+
+    ansEl.value =
+      "";
+
+
+    ansEl.disabled =
+      false;
+
+
+    antwoordGeblokkeerd =
+      false;
+
+
+    ansEl.focus();
+  }
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+function start() {
+
+  if (
+    active
+  ) {
+
+    return;
+  }
+
+
+  clearTimeout(
+    foutTimer
+  );
+
+
+  active =
+    true;
+
+
+  antwoordGeblokkeerd =
+    false;
+
+
+  foutenOpRij =
+    0;
+
+
+  good =
+    0;
+
+
+  tries =
+    0;
+
+
+  t =
+    SECONDS;
+
+
+  goodEl.textContent =
+    "0";
+
+
+  triesEl.textContent =
+    "0";
+
+
+  fbEl.textContent =
+    "";
+
+
+  fbEl.className =
+    "feedback";
+
+
+  resEl.textContent =
+    "";
+
+
+  startBtn.disabled =
+    true;
+
+
+  renderLevel();
+
+
+  newQ();
+
+
+  timeEl.textContent =
+    fmt(t);
+
+
+  clearInterval(
+    timer
+  );
+
+
+  timer =
+    setInterval(
+      () => {
+
+        t = ronde.resterend();
+
+
+        timeEl.textContent =
+          fmt(t);
+
+
+        if (
+          t <= 0
+        ) {
+
+          end(foutenOpRij >= MAX_FOUTEN_OP_RIJ ? "teveel_fouten" : "tijd");
+        }
+
+      },
+      1000
+    );
+}
+
+
+/* =========================================================
+   EINDE
+========================================================= */
+
+async function end(
+  reden = "tijd"
+) {
+
+  if (
+    !active
+  ) {
+
+    return;
+  }
+
+
+  active =
+    false;
+
+
+  clearInterval(
+    timer
+  );
+
+
+  timer =
+    null;
+
+
+  clearTimeout(
+    foutTimer
+  );
+
+
+  foutTimer =
+    null;
+
+
+  antwoordGeblokkeerd =
+    true;
+
+
+  const currentInput =
+    getCurrentInput();
+
+
+  if (
+    currentInput
+  ) {
+
+    currentInput.disabled =
+      true;
+  }
+
+
+  ansEl.disabled =
+    true;
+
+
+  startBtn.disabled =
+    true;
+
+
+  return ronde.eindig(reden, good, tries);
+}
+
+/* =========================================================
+   ANTWOORD CONTROLEREN
+========================================================= */
+
+function handleKeyDown(
+  e
+) {
+
+  if (
+    e.key !== "Enter"
+    ||
+    !active
+    ||
+    antwoordGeblokkeerd
+  ) {
+
+    return;
+  }
+
+
+  const input =
+    e.currentTarget;
+
+
+  if (
+    input.value === ""
+  ) {
+
+    return;
+  }
+
+
+  if (ronde.resterend() === 0) { end("tijd"); return; }
+  tries++;
+
+
+  triesEl.textContent =
+    String(
+      tries
+    );
+
+
+  const antwoord =
+    Number(
+      input.value
+    );
+
+
+  /* =======================================================
+     GOED
+  ======================================================= */
+
+  if (
+    antwoord === correct
+  ) {
+
+    good++;
+
+
+    foutenOpRij =
+      0;
+
+
+    goodEl.textContent =
+      String(
+        good
+      );
+
+
+    fbEl.textContent =
+      "Goed!";
+
+
+    fbEl.className =
+      "feedback good";
+
+
+    newQ();
+
+
+    return;
+  }
+
+
+  /* =======================================================
+     FOUT
+  ======================================================= */
+
+  foutenOpRij++;
+
+
+  antwoordGeblokkeerd =
+    true;
+
+
+  input.disabled =
+    true;
+
+
+  fbEl.textContent =
+    `Helaas, het was ${correct}.`;
+
+
+  fbEl.className =
+    "feedback bad";
+
+
+  /*
+    Na 5 fouten achter elkaar stopt de ronde.
+  */
+
+  if (
+    foutenOpRij >=
+    MAX_FOUTEN_OP_RIJ
+  ) {
+
+    foutTimer =
+      setTimeout(
+        () => {
+
+          end(
+            "teveel_fouten"
+          );
+
+        },
+        FOUT_WACHTTIJD_MS
+      );
+
+
+    return;
+  }
+
+
+  /*
+    Anders na 0,7 seconde verder.
+  */
+
+  foutTimer =
+    setTimeout(
+      () => {
+
+        if (
+          !active
+        ) {
+
+          return;
+        }
+
+
+        newQ();
+
+      },
+      FOUT_WACHTTIJD_MS
+    );
+}
+
+
+/* =========================================================
+   NORMAAL INVULVAK
+========================================================= */
+
+ansEl.addEventListener(
+  "keydown",
+  handleKeyDown
+);
+
+
+/* =========================================================
+   STARTKNOP
+========================================================= */
+
+const ronde = koppelOefenronde({
+  game: "plus", title: "Optellen", foutenlimiet: MAX_FOUTEN_OP_RIJ,
+  naam: studentId, klas: studentClass, code: studentCode, maxLevel: LEVELS.length - 1,
+  button: startBtn, status: sheetStatusEl, result: resEl,
+  setLevel(n) { levels.plus = n; renderLevel(); }, run: start
+});
+</script>
+</body>
+</html>

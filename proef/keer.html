@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keersommen – adaptief</title>
+
+  <style>
+    body{
+      font-family:system-ui,sans-serif;
+      background:#f4f6ff;
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .box{
+      background:#fff;
+      padding:2.2rem 2.4rem;
+      border-radius:1.5rem;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+      max-width:780px;
+      width:95%;
+      text-align:center;
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+      margin-bottom:1rem;
+      flex-wrap:wrap;
+    }
+
+    a.small{
+      color:#4f46e5;
+      text-decoration:none;
+      font-weight:800;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:.35rem .7rem;
+      border-radius:999px;
+      background:#eef2ff;
+      font-weight:900;
+    }
+
+    h1{
+      margin:.2rem 0 .2rem;
+    }
+
+    .sub{
+      color:#555;
+      margin:0 0 .75rem;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:.8rem;
+      flex-wrap:wrap;
+      margin:1rem 0;
+      font-weight:900;
+    }
+
+    .q{
+      font-size:3rem;
+      margin:1rem 0;
+      min-height:3rem;
+    }
+
+    input{
+      font-size:1.6rem;
+      padding:.5rem .9rem;
+      width:240px;
+      text-align:center;
+      border-radius:.9rem;
+      border:2px solid #ccc;
+      outline:none;
+    }
+
+    input:focus{
+      border-color:#4f46e5;
+      box-shadow:0 0 0 3px rgba(79,70,229,.15);
+    }
+
+    button{
+      padding:.8rem 1.3rem;
+      border:none;
+      border-radius:999px;
+      background:#4f46e5;
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    button:disabled{
+      background:#bbb;
+      cursor:default;
+    }
+
+    .feedback{
+      min-height:1.4rem;
+      margin-top:.5rem;
+      font-weight:900;
+    }
+
+    .good{
+      color:#16a34a;
+    }
+
+    .bad{
+      color:#dc2626;
+    }
+
+    .result{
+      margin-top:1rem;
+      font-weight:900;
+      line-height:1.5;
+    }
+
+    .smalltxt{
+      font-size:.85rem;
+      color:#666;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+
+  <div class="top">
+    <a class="small" href="menu.html">← Menu</a>
+
+    <div>
+      <span class="pill" id="who">—</span>
+      <span class="pill" id="whichClass">—</span>
+    </div>
+  </div>
+
+  <h1>Keersommen</h1>
+
+  <p class="sub">
+    Niveau omhoog bij
+    <b>24 goed én minimaal 90%</b>
+    in 2 minuten.
+  </p>
+
+  <div class="smalltxt" role="status" id="sheetStatus">
+    Sheets: verbinden…
+  </div>
+
+  <div class="row">
+    <div>⏱ <span id="time">2:00</span></div>
+    <div>✅ <span id="good">0</span></div>
+    <div>📊 <span id="tries">0</span></div>
+  </div>
+
+  <div class="pill" id="level">
+    Niveau: laden…
+  </div>
+
+  <div class="q" id="question">
+    Druk op start
+  </div>
+
+  <input
+    id="answer"
+    type="text"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    placeholder="antwoord"
+    disabled
+  >
+
+  <div id="feedback" class="feedback"></div>
+
+  <div style="margin-top:1rem">
+    <button id="startBtn" disabled>
+      Start 2-minutentest
+    </button>
+  </div>
+
+  <div id="result" class="result"></div>
+
+</div>
+
+
+<script src="instellingen.js"></script>
+<script src="ronde.js"></script>
+<script>
+
+/* =========================================================
+   OPSLAG
+========================================================= */
+
+const STORAGE_CURRENT =
+  "rekenen_current_student_v1";
+
+const STORAGE_CLASS =
+  "rekenen_current_class_v1";
+
+const STORAGE_CODE =
+  "rekenen_current_code_v1";
+
+
+const studentId =
+  (localStorage.getItem(STORAGE_CURRENT) || "").trim();
+
+const studentClass =
+  (localStorage.getItem(STORAGE_CLASS) || "").trim();
+
+const studentCode =
+  (localStorage.getItem(STORAGE_CODE) || "").trim();
+
+
+if (
+  !studentId ||
+  !studentClass ||
+  !studentCode
+) {
+
+  location.href =
+    "index.html";
+}
+
+
+document.getElementById("who").textContent =
+  `Leerling: ${studentId}`;
+
+document.getElementById("whichClass").textContent =
+  `Klas: ${studentClass}`;
+
+
+/* =========================================================
+   INSTELLINGEN
+========================================================= */
+
+
+const FOUT_WACHTTIJD_MS =
+  700;
+
+
+/*
+  Na 5 fouten achter elkaar
+  stopt de ronde.
+*/
+
+const MAX_FOUTEN_OP_RIJ =
+  5;
+
+
+const SECONDS =
+  120;
+
+
+/* =========================================================
+   NIVEAUS
+========================================================= */
+
+const LEVELS = [
+  "Tafel van 2",
+  "Tafel van 10",
+  "Mix: tafel van 2 en 10",
+  "Tafel van 5",
+  "Mix: tafel van 2, 5 en 10",
+  "Tafel van 3",
+  "Mix: tafel van 2, 3, 5 en 10",
+  "Tafel van 4",
+  "Mix: tafel van 2, 3, 4, 5 en 10",
+  "Tafel van 6",
+  "Mix: tafel van 2, 3, 4, 5, 6 en 10",
+  "Tafel van 7",
+  "Mix: tafel van 2, 3, 4, 5, 6, 7 en 10",
+  "Tafel van 8",
+  "Mix: tafel van 2, 3, 4, 5, 6, 7, 8 en 10",
+  "Tafel van 9",
+  "Alle tafels 2 t/m 10",
+  "Stipsommen met alle tafels",
+  "Vermenigvuldigen met 10, 100 en 1.000",
+  "Grote keersommen"
+];
+
+
+/* =========================================================
+   ELEMENTEN
+========================================================= */
+
+const qEl =
+  document.getElementById(
+    "question"
+  );
+
+const aEl =
+  document.getElementById(
+    "answer"
+  );
+
+const fEl =
+  document.getElementById(
+    "feedback"
+  );
+
+const tEl =
+  document.getElementById(
+    "time"
+  );
+
+const goodEl =
+  document.getElementById(
+    "good"
+  );
+
+const triesEl =
+  document.getElementById(
+    "tries"
+  );
+
+const levelEl =
+  document.getElementById(
+    "level"
+  );
+
+const startBtn =
+  document.getElementById(
+    "startBtn"
+  );
+
+const sheetStatusEl =
+  document.getElementById(
+    "sheetStatus"
+  );
+
+const resultEl =
+  document.getElementById(
+    "result"
+  );
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+let running =
+  false;
+
+let timer =
+  null;
+
+let foutTimer =
+  null;
+
+let time =
+  SECONDS;
+
+let good =
+  0;
+
+let tries =
+  0;
+
+let correctAnswer =
+  0;
+
+let antwoordGeblokkeerd =
+  false;
+
+let foutenOpRij =
+  0;
+
+let sheetsOk =
+  false;
+
+
+let levels = {
+  plus:0,
+  min:0,
+  keer:0,
+  deel:0
+};
+
+
+/* =========================================================
+   NIVEAU
+========================================================= */
+
+function clampLevel(
+  lvl
+) {
+
+  return Math.max(
+    0,
+    Math.min(
+      Number(lvl) || 0,
+      LEVELS.length - 1
+    )
+  );
+}
+
+
+function getLevelIndex() {
+
+  return clampLevel(
+    levels.keer
+  );
+}
+
+
+function renderLevel() {
+
+  const lvl =
+    getLevelIndex();
+
+
+  levelEl.textContent =
+    `Niveau ${lvl + 1}: ${LEVELS[lvl]}`;
+}
+
+
+/* =========================================================
+   HULPFUNCTIES
+========================================================= */
+
+function fmtTime() {
+
+  tEl.textContent =
+    `${Math.floor(time/60)}:`
+    + String(
+        time % 60
+      ).padStart(
+        2,
+        "0"
+      );
+}
+
+
+function r(
+  min,
+  max
+) {
+
+  return Math.floor(
+    Math.random()
+    * (max-min+1)
+  ) + min;
+}
+
+
+function pick(
+  arr
+) {
+
+  return arr[
+    r(
+      0,
+      arr.length-1
+    )
+  ];
+}
+
+
+function setFeedback(
+  text,
+  ok
+) {
+
+  fEl.textContent =
+    text;
+
+
+  fEl.className =
+    "feedback "
+    + (
+      ok
+        ? "good"
+        : "bad"
+    );
+}
+
+
+function clearFeedback() {
+
+  fEl.textContent =
+    "";
+
+  fEl.className =
+    "feedback";
+}
+
+
+/* =========================================================
+   SOM MAKEN
+========================================================= */
+
+function tablesForLevel(lvl) {
+  const tables = [
+    [2],
+    [10],
+    [2,10],
+    [5],
+    [2,5,10],
+    [3],
+    [2,3,5,10],
+    [4],
+    [2,3,4,5,10],
+    [6],
+    [2,3,4,5,6,10],
+    [7],
+    [2,3,4,5,6,7,10],
+    [8],
+    [2,3,4,5,6,7,8,10],
+    [9],
+    [2,3,4,5,6,7,8,9,10]
+  ];
+  return tables[lvl];
+}
+
+function makeQuestion() {
+  if (!running) return;
+
+  const lvl = getLevelIndex();
+
+  // Niveau 18: stipsommen met alle tafels.
+  if (lvl === 17) {
+    const tafel = pick([2,3,4,5,6,7,8,9,10]);
+    const factor = r(1,10);
+    correctAnswer = factor;
+    qEl.textContent = `${tafel} × … = ${tafel * factor}`;
+    return;
+  }
+
+  // Niveau 19: vermenigvuldigen met 10, 100 en 1.000.
+  // Een- en tweecijferige getallen, door elkaar.
+  if (lvl === 18) {
+    const a = r(0,1) === 0 ? r(1,9) : r(10,99);
+    const b = pick([10,100,1000]);
+    correctAnswer = a * b;
+    qEl.textContent = `${a} × ${b === 1000 ? "1.000" : b}`;
+    return;
+  }
+
+  // Niveau 20: de bestaande grote keersommen.
+  if (lvl === 19) {
+    const type = pick(["tiental", "honderdtal", "tientalxtiental"]);
+    let a, b;
+    if (type === "tiental") {
+      a = r(1,9) * 10;
+      b = r(2,9);
+    } else if (type === "honderdtal") {
+      a = r(1,9) * 100;
+      b = r(2,9);
+    } else {
+      a = r(1,9) * 10;
+      b = r(1,9) * 10;
+    }
+    correctAnswer = a * b;
+    qEl.textContent = `${a} × ${b}`;
+    return;
+  }
+
+  // Niveau 1 t/m 17: afzonderlijke tafels en mixen.
+  const tafel = pick(tablesForLevel(lvl));
+  const getal = r(1,10);
+  correctAnswer = getal * tafel;
+  qEl.textContent = `${getal} × ${tafel}`;
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+function startRun() {
+
+  if (
+    running
+  ) {
+
+    return;
+  }
+
+
+  clearTimeout(
+    foutTimer
+  );
+
+
+  running =
+    true;
+
+
+  antwoordGeblokkeerd =
+    false;
+
+
+  foutenOpRij =
+    0;
+
+
+  time =
+    SECONDS;
+
+
+  good =
+    0;
+
+
+  tries =
+    0;
+
+
+  fmtTime();
+
+
+  goodEl.textContent =
+    "0";
+
+
+  triesEl.textContent =
+    "0";
+
+
+  clearFeedback();
+
+
+  resultEl.textContent =
+    "";
+
+
+  aEl.disabled =
+    false;
+
+
+  startBtn.disabled =
+    true;
+
+
+  aEl.value =
+    "";
+
+
+  aEl.focus();
+
+
+  makeQuestion();
+
+
+  clearInterval(
+    timer
+  );
+
+
+  timer =
+    setInterval(
+      () => {
+
+        time = ronde.resterend();
+
+
+        fmtTime();
+
+
+        if (
+          time <= 0
+        ) {
+
+          endRun(foutenOpRij >= MAX_FOUTEN_OP_RIJ ? "teveel_fouten" : "tijd");
+        }
+
+      },
+      1000
+    );
+}
+
+
+/* =========================================================
+   EINDE
+========================================================= */
+
+async function endRun(
+  reden = "tijd"
+) {
+
+  if (
+    !running
+  ) {
+
+    return;
+  }
+
+
+  running =
+    false;
+
+
+  clearInterval(
+    timer
+  );
+
+
+  timer =
+    null;
+
+
+  clearTimeout(
+    foutTimer
+  );
+
+
+  foutTimer =
+    null;
+
+
+  antwoordGeblokkeerd =
+    true;
+
+
+  aEl.disabled =
+    true;
+
+
+  startBtn.disabled =
+    true;
+
+
+  return ronde.eindig(reden, good, tries);
+}
+
+/* =========================================================
+   ANTWOORD
+========================================================= */
+
+function submitAnswer() {
+
+  if (
+    !running
+    ||
+    antwoordGeblokkeerd
+  ) {
+
+    return;
+  }
+
+
+  const raw =
+    aEl.value
+      .trim()
+      .replace(
+        /[^0-9]/g,
+        ""
+      );
+
+
+  if (
+    raw === ""
+  ) {
+
+    return;
+  }
+
+
+  if (ronde.resterend() === 0) { endRun("tijd"); return; }
+  tries++;
+
+
+  triesEl.textContent =
+    String(
+      tries
+    );
+
+
+  /* =======================================================
+     GOED
+  ======================================================= */
+
+  if (
+    Number(raw) ===
+    correctAnswer
+  ) {
+
+    good++;
+
+
+    foutenOpRij =
+      0;
+
+
+    goodEl.textContent =
+      String(
+        good
+      );
+
+
+    setFeedback(
+      "Goed!",
+      true
+    );
+
+
+    aEl.value =
+      "";
+
+
+    makeQuestion();
+
+
+    aEl.focus();
+
+
+    return;
+  }
+
+
+  /* =======================================================
+     FOUT
+  ======================================================= */
+
+  foutenOpRij++;
+
+
+  antwoordGeblokkeerd =
+    true;
+
+
+  aEl.disabled =
+    true;
+
+
+  setFeedback(
+    `Helaas, het was ${correctAnswer}.`,
+    false
+  );
+
+
+  /*
+    Na 5 fouten achter elkaar:
+    ronde stoppen.
+  */
+
+  if (
+    foutenOpRij >=
+    MAX_FOUTEN_OP_RIJ
+  ) {
+
+    foutTimer =
+      setTimeout(
+        () => {
+
+          endRun(
+            "teveel_fouten"
+          );
+
+        },
+        FOUT_WACHTTIJD_MS
+      );
+
+
+    return;
+  }
+
+
+  /*
+    Anders na 0,7 seconde verder.
+  */
+
+  foutTimer =
+    setTimeout(
+      () => {
+
+        if (
+          !running
+        ) {
+
+          return;
+        }
+
+
+        clearFeedback();
+
+
+        aEl.value =
+          "";
+
+
+        aEl.disabled =
+          false;
+
+
+        antwoordGeblokkeerd =
+          false;
+
+
+        makeQuestion();
+
+
+        aEl.focus();
+
+      },
+      FOUT_WACHTTIJD_MS
+    );
+}
+
+
+/* =========================================================
+   EVENTS
+========================================================= */
+
+aEl.addEventListener(
+  "keydown",
+  e => {
+
+    if (
+      e.key === "Enter"
+    ) {
+
+      submitAnswer();
+    }
+  }
+);
+
+
+const ronde = koppelOefenronde({
+  game: "keer", title: "Keersommen", foutenlimiet: MAX_FOUTEN_OP_RIJ,
+  naam: studentId, klas: studentClass, code: studentCode, maxLevel: LEVELS.length - 1,
+  button: startBtn, status: sheetStatusEl, result: resultEl,
+  setLevel(n) { levels.keer = n; renderLevel(); }, run: startRun
+});
+</script>
+</body>
+</html>
