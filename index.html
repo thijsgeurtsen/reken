@@ -119,7 +119,12 @@
       .box{width:100%;padding:1.7rem 1rem}
       .teacher-entry a{padding:.75rem}
     }
-  [hidden]{display:none!important}</style>
+    [hidden]{display:none!important}
+    .sub,.status{line-height:1.45}
+    .error{color:#b91c1c}
+    #retry{margin:.5rem 0 0;padding:.65rem 1rem;font-size:1rem}
+    button:focus-visible{outline:3px solid #3730a3;outline-offset:3px}
+  </style>
 </head>
 
 <body>
@@ -129,7 +134,7 @@
   <h1>Start</h1>
 
   <p class="sub">
-    Kies je klas, vul je code in en kies dan je naam.
+    Kies je klas en je naam. Vul daarna je wachtwoord in.
   </p>
 
 
@@ -152,14 +157,13 @@
   </select>
 
 
-  <input id="codeInput" type="password" placeholder="Jouw code" aria-label="Jouw code" autocomplete="off">
-  <select id="studentSelect" aria-label="Jouw naam" disabled hidden></select>
-  <button id="loginBtn" disabled>
-    Inloggen
-  </button>
-
-
-  <div id="status" role="status" class="status"></div>
+  <select id="studentSelect" aria-label="Jouw naam" disabled>
+    <option value="">Kies eerst je klas</option>
+  </select>
+  <input id="codeInput" type="password" placeholder="Jouw wachtwoord" aria-label="Jouw wachtwoord" autocomplete="off" disabled>
+  <button id="loginBtn" type="button" disabled>Inloggen</button>
+  <div id="status" role="status" aria-live="polite" class="status"></div>
+  <button id="retry" type="button" hidden>Opnieuw proberen</button>
 
   <p class="teacher-entry">
     <a id="teacherLogin" href="leerkracht/">
@@ -185,47 +189,107 @@ const SHEETS_EXEC_URL = window.REKENAPP?.leerlingUrl || "";
    OPSLAG
 ========================================================= */
 
-const klas=document.getElementById('classSelect'),naam=document.getElementById('studentSelect'),
-      code=document.getElementById('codeInput'),knop=document.getElementById('loginBtn'),bericht=document.getElementById('status');
-const velden=['student','class','code'].map(x=>'rekenen_current_'+x+'_school');
-function wis(){velden.forEach(k=>sessionStorage.removeItem(k))}
-wis();
-function status(tekst,fout=false){bericht.textContent=tekst;bericht.className='status'+(fout?' error':'')}
-function vernieuw(){
-  knop.textContent=naam.hidden?'Namen ophalen':'Inloggen';
-  knop.disabled=!(klas.value && code.value.trim() && (naam.hidden || naam.value));
-}
-function reset(){
-  naam.hidden=true;naam.disabled=true;naam.replaceChildren(new Option('Kies je naam',''));
-  status('');vernieuw();
-}
-klas.onchange=()=>{code.value='';reset();code.focus()};
-code.oninput=reset;naam.onchange=vernieuw;
-code.onkeydown=e=>{if(e.key==='Enter'&&!knop.disabled){e.preventDefault();knop.click()}};
-knop.onclick=async()=>{
-  if(knop.disabled)return;
-  const lijst=naam.hidden;
-  knop.disabled=klas.disabled=code.disabled=naam.disabled=true;
-  status(lijst?'Je namenlijst wordt opgehaald…':'Inloggen…');
-  try{
-    const r=await rkAanvraag(SHEETS_EXEC_URL,{action:lijst?'students':'login',klas:klas.value,naam:naam.value,code:code.value.trim()});
-    if(lijst){
-      if(!Array.isArray(r.students)||!r.students.length)throw Error('Controleer je klas en code.');
-      for(const item of r.students)naam.add(new Option(item,item));
-      naam.hidden=false;status('Kies je naam en klik op Inloggen.');
-      if(r.students.length===1)naam.value=r.students[0];
-    }else{
-      if(!r.token||!r.naam)throw Error('Inloggen mislukt.');
-      [r.naam,klas.value,r.token].forEach((v,i)=>sessionStorage.setItem(velden[i],v));
-      code.value='';location.replace('menu.html');return;
-    }
-  }catch(e){reset();status(e.message,true)}
-  finally{klas.disabled=code.disabled=false;naam.disabled=naam.hidden;vernieuw()}
-};
-window.addEventListener('pageshow',e=>{if(e.persisted){wis();code.value='';reset()}});
-reset();
-if(!SHEETS_EXEC_URL){klas.disabled=code.disabled=true;status('De leerlingomgeving is nog niet gekoppeld.',true)}
-</script>
+const veld = id => document.getElementById(id);
+const klas = veld('classSelect'), naam = veld('studentSelect'), code = veld('codeInput');
+const knop = veld('loginBtn'), bericht = veld('status'), opnieuw = veld('retry');
+const velden = ['student','class','code'].map(x => 'rekenen_current_' + x + '_school');
+let volgnummer = 0, bezig = false;
 
+function meld(tekst, fout = false) {
+  bericht.textContent = tekst;
+  bericht.className = fout ? 'status error' : 'status';
+}
+function wisKeuze(tekst) {
+  naam.replaceChildren(new Option(tekst,''));
+  naam.disabled = code.disabled = knop.disabled = true;
+  code.value = '';
+  opnieuw.hidden = true;
+  meld('');
+}
+function bijwerken() {
+  code.disabled = bezig || naam.disabled || !naam.value;
+  knop.disabled = code.disabled || !klas.value || !code.value.trim();
+}
+async function laadKlas() {
+  const nr = ++volgnummer, gekozen = klas.value;
+  wisKeuze(gekozen ? 'Namen laden…' : 'Kies eerst je klas');
+  if (!gekozen) return;
+  meld('Je namenlijst wordt opgehaald…');
+  try {
+    const r = await rkAanvraag(SHEETS_EXEC_URL, {action:'klasnamen', klas:gekozen});
+    if (nr !== volgnummer || gekozen !== klas.value) return;
+    if (!Array.isArray(r.students) || !r.students.every(n => typeof n === 'string' && n.trim())) {
+      throw Error('Ongeldige lijst');
+    }
+    if (!r.students.length) {
+      wisKeuze('Geen namen gevonden');
+      meld('Vraag je leerkracht om hulp.');
+      opnieuw.hidden = false;
+      return;
+    }
+    naam.replaceChildren(new Option('Kies je naam',''));
+    for (const n of r.students) naam.add(new Option(n,n));
+    naam.disabled = false;
+    meld('Kies je naam.');
+  } catch (_) {
+    if (nr !== volgnummer || gekozen !== klas.value) return;
+    wisKeuze('Laden niet gelukt');
+    meld('De namen konden niet worden opgehaald. Probeer het nog een keer.',true);
+    opnieuw.hidden = false;
+  }
+}
+klas.onchange = laadKlas;
+opnieuw.onclick = laadKlas;
+naam.onchange = () => {
+  code.value = '';
+  meld('');
+  bijwerken();
+  if (!code.disabled) code.focus();
+};
+code.oninput = () => { meld(''); bijwerken(); };
+code.onkeydown = e => {
+  if (e.key === 'Enter' && !knop.disabled && !e.isComposing) {
+    e.preventDefault();
+    knop.click();
+  }
+};
+knop.onclick = async () => {
+  if (knop.disabled || bezig) return;
+  const nr = volgnummer, gekozen = klas.value;
+  const p = {action:'login',klas:gekozen,naam:naam.value,code:code.value.trim()};
+  bezig = klas.disabled = naam.disabled = true;
+  bijwerken();
+  meld('Inloggen…');
+  try {
+    const r = await rkAanvraag(SHEETS_EXEC_URL,p);
+    if (nr !== volgnummer) return;
+    if (!r.token || r.naam !== p.naam) throw Error('Inloggen mislukt.');
+    [r.naam,gekozen,r.token].forEach((waarde,i) => sessionStorage.setItem(velden[i],waarde));
+    code.value = '';
+    location.replace('menu.html');
+  } catch (e) {
+    if (nr !== volgnummer) return;
+    bezig = klas.disabled = naam.disabled = false;
+    code.value = '';
+    bijwerken();
+    meld(/code|naam/i.test(e.message) ? 'Controleer je klas, naam en wachtwoord.' : e.message, true);
+    code.focus();
+  }
+};
+function start() {
+  ++volgnummer;
+  klas.value = '';
+  bezig = false;
+  wisKeuze('Kies eerst je klas');
+  klas.disabled = !SHEETS_EXEC_URL;
+  if (!SHEETS_EXEC_URL) { meld('Open de Rekenapp via de website van school.',true); return; }
+  try { velden.forEach(k => sessionStorage.removeItem(k)); }
+  catch (_) { klas.disabled = true; meld('Open de Rekenapp in een gewoon browservenster.',true); }
+}
+window.addEventListener('pagehide', () => { ++volgnummer; wisKeuze('Kies eerst je klas'); });
+window.addEventListener('pageshow', e => { if (e.persisted) start(); });
+start();
+
+</script>
 </body>
 </html>
