@@ -5,107 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Rekenapp | Leerkrachtomgeving</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9OOo4aA4ZyrocRm5oWvP/SaqagpOe/CDsnQzbZS8xCE='; style-src 'unsafe-inline'; frame-src https://script.google.com https://script.googleusercontent.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Rekenapp · Leerkrachten</title>
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:light;--green:#09675d;--dark:#113e39;--line:#d3e2da;--ink:#172f33;--muted:#48635e}
-body{margin:0;color:var(--ink);background:#f4f7f4;font:1rem/1.53 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:min(37rem,100% - 2rem);margin:clamp(1rem,7vh,5rem) auto 2rem}
-article{overflow:hidden;background:white;border-radius:1.55rem;border:1px solid var(--line);box-shadow:0 12px 40px #19392f0b}
-header{background:var(--dark);padding:clamp(1.3rem,5vw,2.4rem);color:white;position:relative;isolation:isolate}
-.brand{font-size:.875rem;letter-spacing:1.5px;font-weight:750;display:flex;align-items:center;gap:.8rem}
-.mark{background:#d9f3ae;color:var(--dark);font-size:1.05rem;display:inline-flex;align-items:center;padding:.15rem .65rem .22rem;border-radius:.45rem;letter-spacing:.08rem}
-h1{font-size:clamp(1.4rem,5.9vw,2.28rem);line-height:1.18;margin:1.9rem 0 .45rem;letter-spacing:-.04em;overflow-wrap:anywhere}
-header p{margin:0;color:#e3f2eb}
-.art{position:absolute;right:0;top:0;width:38%;max-height:62%;z-index:-1}
-.content{padding:clamp(1.1rem,5vw,2.4rem)}
-a,button,summary{color:var(--green);font:inherit;font-weight:680;cursor:pointer;text-underline-offset:.2rem}
-:focus-visible{outline:3px solid #bb620c;outline-offset:4px}
-.action{display:flex;justify-content:center;align-items:center;gap:.65rem;min-height:3.6rem;border-radius:.8rem;background:var(--green);color:white;font-size:1.1rem;text-decoration:none;padding:.65rem .5rem}
-.action:hover{background:#104e47}
-.hint{font-size:.91rem;text-align:center;color:var(--muted);margin:.65rem 0 1.65rem}
-details{border-top:1px solid var(--line)}
-summary{display:flex;align-items:center;gap:.6rem;justify-content:space-between;padding:1rem 0;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";font-size:1.32rem;line-height:1;flex:none;font-weight:500}
-details[open] summary:after{content:"−"}
-details:last-child{border-bottom:1px solid var(--line)}
-details p,ol{margin:0 0 1rem}
-ol{padding-left:1.35rem}
-li{padding-left:.2rem;margin:.5rem 0}
-li::marker{font-weight:bold;color:var(--green)}
-button{border:1px solid #9dbdb2;border-radius:.6rem;padding:.7rem 1rem;background:#eaf6ef}
-button:hover{background:#dceee4}
-#melding{display:block;color:var(--green);font-weight:600;margin:.55rem 0 1rem}
-input{width:100%;padding:.55rem;font:inherit;color:var(--ink);border:1px solid var(--line);margin:.3rem 0}
-footer{margin:1.5rem auto 0;text-align:center;color:var(--muted)}
-footer a{display:inline-block;padding:.3rem}
-@media(max-width:385px){.action{font-size:1rem}.content{padding:1rem}header{padding:1.1rem}.art{width:32%}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:light;--green:#06695e;--ink:#123b38}
+body{margin:0;color:var(--ink);background:#f4f7f4;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:1rem}
+article{width:min(100%,32rem);margin:auto;border:1px solid #d6e0d9;background:#fff;border-radius:1.3rem;box-shadow:0 12px 45px #163c3610;overflow:hidden}
+header{display:flex;align-items:center;gap:.8rem;background:#113e39;color:#fff;padding:1rem 1.5rem;font-weight:700;letter-spacing:.02em}
+svg{width:2.4rem;height:2.4rem}
+section{padding:clamp(1.3rem,4vw,2rem)}
+h1{font-size:clamp(1.45rem,4vw,1.8rem);line-height:1.2;margin:0 0 .6rem;letter-spacing:-.03em}
+p{margin:.5rem 0 1rem}
+#bericht{color:#46615f}
+progress{width:100%;height:.55rem;accent-color:var(--green)}
+footer{border-top:1px solid #e1ebe7;padding:1rem 1.5rem;font-size:.95rem}
+a,button{font:inherit;font-weight:650;color:var(--green);text-underline-offset:.2rem}
+button{display:block;width:100%;cursor:pointer;padding:.78rem .9rem;margin:.5rem 0;border-radius:.65rem;background:var(--green);color:white;border:1px solid var(--green)}
+#copy{color:var(--green);background:#eff7f3;border-color:#cfe3da}
+button:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #bf6809;outline-offset:3px}
+#feedback,.sub{font-size:.92rem}input{width:100%;padding:.55rem}iframe{position:fixed;inset:0;border:0;width:100%;height:100%;visibility:hidden;background:white}
+iframe.zichtbaar{visibility:visible}
 </style>
 </head>
 <body>
-<main>
-<article>
-<header>
-<div class="brand"><span class="mark" aria-hidden="true">+ − × ÷</span>REKENAPP</div>
-<svg class="art" viewBox="0 0 200 112" aria-hidden="true" fill="none">
- <g transform="translate(128 0) rotate(-17)">
- <rect x="-78" y="-35" width="70" height="70" rx="14" fill="#21544e"/>
- <rect x="0" y="-35" width="70" height="70" rx="14" fill="#35695a"/>
- <rect x="-78" y="43" width="70" height="70" rx="14" fill="#29645c"/>
- <rect x="0" y="43" width="70" height="70" rx="14" fill="#1d5046"/>
- <path d="M-59 0h32m-16 -16v32M20 0h30M-54 66l22 22m-22 0l22 -22M19 78h31" stroke="#a9dbc0" stroke-width="6" stroke-linecap="round"/>
- <g fill="#a9dbc0"><circle cx="34" cy="65" r="4"/><circle cx="34" cy="91" r="4"/></g>
- </g>
-</svg>
-<h1>Leerkrachtomgeving</h1>
-<p>Bekijk je klas en volg de groei van je leerlingen.</p>
-</header>
-<div class="content">
-<a class="action" id="login" target="_blank" rel="noopener noreferrer" href="https://script.google.com/macros/s/AKfycbzSCkYp4Wjc8CRxqOmtTf3JT2x3Z-oeGLHQ5uM7mhR9Fg0a7Xus5QWPTzWnlF-tLLHI/exec">Inloggen als leerkracht</a>
-<p class="hint">Het inlogscherm opent in een nieuw tabblad.</p>
-<details>
-<summary>Hoe log ik voor het eerst in?</summary>
-<ol>
-<li>Klik hierboven op <b>Inloggen als leerkracht</b>.</li>
-<li>Kies onder de inlogknop <b>Eerste keer of een nieuwe startcode?</b></li>
-<li>Vul je inlognaam en persoonlijke startcode in. Klik op <b>Verder</b>.</li>
-<li>Kies een wachtwoord van 10 tot 128 tekens. Vul het twee keer in en klik op <b>Wachtwoord instellen</b>.</li>
-</ol>
-<p>Je startcode is 24 uur geldig en werkt één keer. Daarna gebruik je je eigen wachtwoord.</p>
-</details>
-<details>
-<summary>Ik krijg een melding van Google Drive</summary>
-<p>Zie je ‘Kan het bestand momenteel niet openen’? Kopieer de inloglink. Open Microsoft Edge en druk op <b>Ctrl + Shift + N</b>. Plak de link in de adresbalk van het InPrivate-venster en druk op Enter.</p>
-<button type="button" id="copy" hidden>Kopieer de inloglink</button>
-<label hidden id="manual">Inloglink<input id="address" readonly></label>
-<span id="melding" role="status"></span>
-</details>
-<details>
-<summary>Wachtwoord vergeten of code verlopen?</summary>
-<p>Vraag de beheerder van de Rekenapp om een nieuwe persoonlijke startcode. Kies daarna op het inlogscherm <b>Eerste keer of een nieuwe startcode?</b></p>
-</details>
+<div id="plek"></div>
+<main id="intro"><article>
+<header><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#d9f3ae"/><path d="M7 12h10M12 7v10M24 12h9M8 24l8 8M8 32l8-8M24 28h9M28.5 24h.1M28.5 32h.1" stroke="#113e39" stroke-width="2.6" stroke-linecap="round"/></svg>Rekenapp · Leerkrachten</header>
+<section>
+<h1 id="titel">Leerkrachtomgeving openen</h1>
+<p role="status" id="bericht">De Rekenapp wordt geladen…</p>
+<progress id="busy" aria-label="Verbinding controleren"></progress>
+<div id="help" hidden>
+<button id="retry">Opnieuw proberen</button>
+<button id="copy">Kopieer link voor een gastvenster</button>
+<input id="manual" hidden readonly aria-label="Rechtstreekse link">
+<p id="feedback" role="status"></p>
+<p class="sub">Klik in Chrome rechtsboven op je profiel en kies <b>Gast</b>. Plak daar de gekopieerde link en druk op Enter.</p>
+<a href="https://script.google.com/macros/s/AKfycbzSCkYp4Wjc8CRxqOmtTf3JT2x3Z-oeGLHQ5uM7mhR9Fg0a7Xus5QWPTzWnlF-tLLHI/exec" target="_blank" rel="noopener noreferrer">Rechtstreeks openen bij Google ↗</a>
 </div>
-</article>
-<footer>Wil je zelf oefenen? <a href="../">Naar de leerlingensite</a></footer>
-</main>
-<script>
-const byId=id=>document.getElementById(id);
-const copy=byId('copy');
-copy.hidden=false;
-copy.onclick=async()=>{
-  const link=byId('login').href;
-  try{
-    await navigator.clipboard.writeText(link);
-    byId('manual').hidden=true;
-    byId('melding').textContent='Gekopieerd. Plak de link in het InPrivate-venster.';
-  }catch{
-    byId('manual').hidden=false;
-    const field=byId('address');
-    field.value=link;field.focus();field.select();
-    byId('melding').textContent='Druk op Ctrl + C om de geselecteerde link te kopiëren.';
-  }
-};
+<a id="vast" hidden href="https://thijsgeurtsen.github.io/reken/leerkracht/" target="_blank" rel="noopener noreferrer">Naar de leerkrachtpagina ↗</a>
+<noscript><p>Schakel JavaScript in om de Rekenapp te gebruiken.</p></noscript>
+</section>
+<footer><a href="https://thijsgeurtsen.github.io/reken/">← Naar de leerlingensite</a></footer>
+</article></main>
+<script>(function(){
+ 'use strict';
+ const root='https://thijsgeurtsen.github.io/reken/leerkracht/';
+ const url='https://script.google.com/macros/s/AKfycbzSCkYp4Wjc8CRxqOmtTf3JT2x3Z-oeGLHQ5uM7mhR9Fg0a7Xus5QWPTzWnlF-tLLHI/exec';
+ const node=id=>document.getElementById(id);
+ const intro=node('intro'), err=node('help'), text=node('bericht'), title=node('titel');
+ let frame=null, partner=null, nonce='', timer=0, klaar=false;
+ function stop(){
+   clearTimeout(timer);
+   if(frame){frame.remove();frame=null}
+   partner=null;nonce='';klaar=false;
+ }
+ function fallback(){
+   stop();
+   intro.hidden=false;
+   node('busy').hidden=true;
+   title.textContent='Het inlogscherm is niet geladen';
+   text.textContent='Probeer het opnieuw. Blijft dit gebeuren? Open de leerkrachtomgeving in een gastvenster van Chrome.';
+   err.hidden=false;
+ }
+ function inFrame(w){
+   if(!frame||!frame.contentWindow||!w||w===window)return false;
+   try{
+     for(let i=0;i<8;i++){
+       if(w===frame.contentWindow)return true;
+       if(!w||w===window||w===w.parent)return false;
+       w=w.parent;
+     }
+   }catch(_){}
+   return false;
+ }
+ function receive(e){
+   if(klaar||!frame||!e.data||typeof e.data!=='object')return;
+   if(!/^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+[.-])?script\.googleusercontent\.com)$/.test(e.origin)||!inFrame(e.source))return;
+   const d=e.data;
+   if(typeof d.nonce!=='string'||!/^[a-f0-9]{32}$/.test(d.nonce))return;
+   if(d.type==='rk-opening-1:openen'&&!partner){
+     partner=e.source;nonce=d.nonce;
+     partner.postMessage({type:'rk-opening-1:toestaan',nonce},e.origin);
+     return;
+   }
+   if(e.source!==partner||d.nonce!==nonce)return;
+   if(d.type==='rk-opening-1:mislukt'){fallback();return}
+   if(d.type!=='rk-opening-1:klaar')return;
+   clearTimeout(timer);klaar=true;
+   frame.removeAttribute('aria-hidden');
+   frame.classList.add('zichtbaar');
+   intro.hidden=true;
+ }
+ function start(){
+   stop();
+   intro.hidden=false;err.hidden=true;
+   node('busy').hidden=false;
+   title.textContent='Leerkrachtomgeving openen';
+   text.textContent='We controleren de verbinding met de Rekenapp…';
+   frame=document.createElement('iframe');
+   frame.title='Rekenapp · Inloggen en mijn klas';
+   frame.referrerPolicy='no-referrer';
+   frame.setAttribute('aria-hidden','true');
+   if('credentialless' in frame)frame.credentialless=true;
+   frame.src=url+'?rkDirect=1';
+   timer=setTimeout(fallback,35000);
+   node('plek').append(frame);
+ }
+ const loc=new URL(location.href);
+ if(window!==window.top||![root,root+'index.html'].includes(loc.origin+loc.pathname)){
+   node('busy').hidden=true;
+   title.textContent='Open de leerkrachtpagina';
+   text.textContent='Inloggen kan via het vaste adres van de Rekenapp.';
+   node('vast').hidden=false;
+   return;
+ }
+ window.addEventListener('message',receive);
+ window.addEventListener('pagehide',stop);
+ window.addEventListener('pageshow',e=>{if(e.persisted)start()});
+ node('retry').onclick=start;
+ node('copy').onclick=async function(){
+   try{
+     await navigator.clipboard.writeText(url);
+     node('feedback').textContent='Link gekopieerd. Open in Chrome via je profielicoon een gastvenster en plak daar de link.';
+   }catch(_){
+     const field=node('manual');field.value=url;field.hidden=false;field.focus();field.select();
+     node('feedback').textContent='Druk op Ctrl+C om de link te kopiëren.';
+   }
+ };
+ start();
+})();
 </script>
 </body></html>
