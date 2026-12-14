@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
@@ -152,7 +152,7 @@
     in 2 minuten.
   </p>
 
-  <div class="smalltxt" id="sheetStatus">
+  <div class="smalltxt" role="status" id="sheetStatus">
     Sheets: verbinden…
   </div>
 
@@ -192,41 +192,32 @@
 </div>
 
 
+<script src="instellingen.js?v=school1"></script>
+<script src="ronde.js?v=school1"></script>
 <script>
-
-/* =========================================================
-   GOOGLE APPS SCRIPT
-========================================================= */
-
-const SHEETS_EXEC_URL =
-  "https://script.google.com/macros/s/AKfycbz-13F67vdmwulyOw5QVfO9AW25louOoFU6on6MlBvbSzxjzjuR8mbEwfTHzSZaSCeyvQ/exec";
-
 
 /* =========================================================
    OPSLAG
 ========================================================= */
 
 const STORAGE_CURRENT =
-  "rekenen_current_student_v1";
+  "rekenen_current_student_school";
 
 const STORAGE_CLASS =
-  "rekenen_current_class_v1";
+  "rekenen_current_class_school";
 
 const STORAGE_CODE =
-  "rekenen_current_code_v1";
-
-const STORAGE_DATA_PREFIX =
-  "rekenen_data_v3_";
+  "rekenen_current_code_school";
 
 
 const studentId =
-  (localStorage.getItem(STORAGE_CURRENT) || "").trim();
+  (sessionStorage.getItem(STORAGE_CURRENT) || "").trim();
 
 const studentClass =
-  (localStorage.getItem(STORAGE_CLASS) || "").trim();
+  (sessionStorage.getItem(STORAGE_CLASS) || "").trim();
 
 const studentCode =
-  (localStorage.getItem(STORAGE_CODE) || "").trim();
+  (sessionStorage.getItem(STORAGE_CODE) || "").trim();
 
 
 if (
@@ -248,202 +239,9 @@ document.getElementById("whichClass").textContent =
 
 
 /* =========================================================
-   LOKALE BACK-UP
-========================================================= */
-
-function dataKey() {
-
-  return STORAGE_DATA_PREFIX
-    + studentClass
-    + "__"
-    + studentId;
-}
-
-
-function getLocalData() {
-
-  const raw =
-    localStorage.getItem(
-      dataKey()
-    );
-
-
-  return raw
-    ? JSON.parse(raw)
-    : {
-        levels:{
-          plus:0,
-          min:0,
-          keer:0,
-          deel:0
-        }
-      };
-}
-
-
-function setLocalData(d) {
-
-  localStorage.setItem(
-    dataKey(),
-    JSON.stringify(d)
-  );
-}
-
-
-/* =========================================================
-   JSONP
-========================================================= */
-
-let jsonpSeq =
-  0;
-
-
-function jsonp(url) {
-
-  return new Promise(
-    (resolve,reject) => {
-
-      const cb =
-        "__cb_"
-        + (++jsonpSeq)
-        + "_"
-        + Date.now();
-
-
-      const script =
-        document.createElement(
-          "script"
-        );
-
-
-      const cleanup = () => {
-
-        try {
-
-          delete window[cb];
-
-        } catch(e) {}
-
-
-        script.remove();
-      };
-
-
-      window[cb] = data => {
-
-        cleanup();
-
-        resolve(data);
-      };
-
-
-      script.onerror = () => {
-
-        cleanup();
-
-        reject(
-          new Error(
-            "JSONP failed"
-          )
-        );
-      };
-
-
-      const sep =
-        url.includes("?")
-          ? "&"
-          : "?";
-
-
-      script.src =
-        url
-        + sep
-        + "callback="
-        + encodeURIComponent(cb);
-
-
-      document.body.appendChild(
-        script
-      );
-    }
-  );
-}
-
-
-/* =========================================================
-   SHEETS OPHALEN
-========================================================= */
-
-async function sheetsGet(
-  klas,
-  naam,
-  code
-) {
-
-  return await jsonp(
-    `${SHEETS_EXEC_URL}?action=get`
-    + `&klas=${encodeURIComponent(klas)}`
-    + `&naam=${encodeURIComponent(naam)}`
-    + `&code=${encodeURIComponent(code)}`
-  );
-}
-
-
-/* =========================================================
-   KEER-RONDE OPSLAAN
-========================================================= */
-
-async function sheetsFinishKeer(
-  klas,
-  naam,
-  code,
-  promoted,
-  mastered,
-  keerLevel
-) {
-
-  let url =
-    `${SHEETS_EXEC_URL}?action=set`
-    + `&klas=${encodeURIComponent(klas)}`
-    + `&naam=${encodeURIComponent(naam)}`
-    + `&code=${encodeURIComponent(code)}`
-    + `&played=1`
-    + `&promoted=${promoted ? 1 : 0}`
-    + `&mastered=${mastered ? 1 : 0}`
-    + `&game=keer`;
-
-
-  /*
-    Alleen een nieuw niveau meesturen
-    wanneer er echt promotie is.
-  */
-
-  if (
-    promoted
-  ) {
-
-    url +=
-      `&keer=${encodeURIComponent(keerLevel)}`;
-  }
-
-
-  const res = await jsonp(url);
-  if (!res || res.ok !== true) {
-    throw new Error(res?.error || "Opslaan mislukt");
-  }
-  return res;
-}
-
-
-/* =========================================================
    INSTELLINGEN
 ========================================================= */
 
-const MIN_GOED =
-  24;
-
-const MIN_PERCENTAGE =
-  90;
 
 const FOUT_WACHTTIJD_MS =
   700;
@@ -775,73 +573,6 @@ function makeQuestion() {
 
 
 /* =========================================================
-   LOKAAL OPSLAAN
-========================================================= */
-
-function saveLocalKeerLevel() {
-
-  const d =
-    getLocalData();
-
-
-  d.levels =
-    d.levels || {
-      plus:0,
-      min:0,
-      keer:0,
-      deel:0
-    };
-
-
-  d.levels.keer =
-    levels.keer;
-
-
-  setLocalData(
-    d
-  );
-}
-
-
-/* =========================================================
-   VOLLEDIGE RONDE OPSLAAN
-========================================================= */
-
-async function saveFinishedRound(
-  promoted,
-  mastered
-) {
-
-  /*
-    Alleen bij promotie
-    verandert het niveau.
-  */
-
-  if (
-    promoted
-  ) {
-
-    saveLocalKeerLevel();
-  }
-
-
-  if (
-    sheetsOk
-  ) {
-
-    await sheetsFinishKeer(
-      studentClass,
-      studentId,
-      studentCode,
-      promoted,
-      mastered,
-      levels.keer
-    );
-  }
-}
-
-
-/* =========================================================
    START
 ========================================================= */
 
@@ -929,7 +660,7 @@ function startRun() {
     setInterval(
       () => {
 
-        time--;
+        time = ronde.resterend();
 
 
         fmtTime();
@@ -998,172 +729,8 @@ async function endRun(
     true;
 
 
-  const percentage =
-    tries > 0
-      ? Math.round(
-          (good / tries) * 100
-        )
-      : 0;
-
-
-  const oldLevel =
-    getLevelIndex();
-
-
-  /*
-    Alleen een volledige ronde van 2 minuten
-    kan tot promotie of afronding leiden.
-  */
-
-  const voldoetAanEisen =
-    reden === "tijd"
-    &&
-    good >= MIN_GOED
-    &&
-    tries > 0
-    &&
-    good * 100 >= MIN_PERCENTAGE * tries;
-
-
-  /*
-    Promotie zolang er nog een volgend niveau is.
-  */
-
-  const promoted =
-    voldoetAanEisen
-    &&
-    oldLevel < LEVELS.length - 1;
-
-
-  /*
-    Hoogste niveau behaald:
-
-    Keer heeft 20 niveaus.
-    Intern is niveau 20 dus index 19.
-  */
-
-  const mastered =
-    voldoetAanEisen
-    &&
-    oldLevel === LEVELS.length - 1;
-
-
-  if (
-    promoted
-  ) {
-
-    levels.keer =
-      oldLevel + 1;
-  }
-
-
-  /*
-    Alleen een volledige ronde opslaan.
-
-    Bij 5 fouten achter elkaar:
-    NIETS naar Sheets sturen.
-  */
-
-  if (
-    reden === "tijd"
-  ) {
-
-    sheetStatusEl.textContent =
-      sheetsOk
-        ? "Sheets: spel opslaan…"
-        : "Lokaal: opslaan…";
-
-
-    try {
-
-      await saveFinishedRound(
-        promoted,
-        mastered
-      );
-
-
-      sheetStatusEl.textContent =
-        sheetsOk
-          ? "Sheets: opgeslagen ✅"
-          : "Lokaal: opgeslagen ✅";
-
-
-    } catch(e) {
-
-      sheetStatusEl.textContent =
-        "Sheets: opslaan mislukt ⚠️";
-    }
-
-  } else {
-
-    sheetStatusEl.textContent =
-      "Ronde afgebroken – niet opgeslagen";
-  }
-
-
-  let tekst =
-    `${good} goed van ${tries} pogingen. `
-    + `${percentage}% goed.`;
-
-
-  if (
-    reden === "teveel_fouten"
-  ) {
-
-    tekst +=
-      ` Ronde gestopt: ${MAX_FOUTEN_OP_RIJ} fouten achter elkaar. `
-      + `Deze ronde is niet opgeslagen.`;
-
-  } else if (
-    mastered
-  ) {
-
-    tekst +=
-      " 🏆 Gefeliciteerd! Je hebt het hoogste niveau van Keersommen behaald!";
-
-  } else if (
-    promoted
-  ) {
-
-    tekst +=
-      " 🎉 Niveau omhoog!";
-
-  } else if (
-    good >= MIN_GOED
-    &&
-    good * 100 < MIN_PERCENTAGE * tries
-  ) {
-
-    tekst +=
-      ` Je was snel genoeg, maar voor niveau omhoog is minimaal ${MIN_PERCENTAGE}% goed nodig.`;
-
-  } else if (
-    good < MIN_GOED
-    &&
-    tries > 0 && good * 100 >= MIN_PERCENTAGE * tries
-  ) {
-
-    tekst +=
-      ` Je werkte nauwkeurig. Voor niveau omhoog zijn minimaal ${MIN_GOED} goede antwoorden nodig.`;
-
-  } else {
-
-    tekst +=
-      ` Voor niveau omhoog heb je minimaal ${MIN_GOED} goed én ${MIN_PERCENTAGE}% nodig.`;
-  }
-
-
-  resultEl.textContent =
-    tekst;
-
-
-  renderLevel();
-
-
-  startBtn.disabled =
-    false;
+  return ronde.eindig(reden, good, tries);
 }
-
 
 /* =========================================================
    ANTWOORD
@@ -1198,6 +765,7 @@ function submitAnswer() {
   }
 
 
+  if (ronde.resterend() === 0) { endRun("tijd"); return; }
   tries++;
 
 
@@ -1357,159 +925,12 @@ aEl.addEventListener(
 );
 
 
-startBtn.addEventListener(
-  "click",
-  startRun
-);
-
-
-/* =========================================================
-   LOKALE DATA LADEN
-========================================================= */
-
-(function initLocal() {
-
-  fmtTime();
-
-
-  const d =
-    getLocalData();
-
-
-  levels = {
-
-    plus:
-      Number(
-        d.levels?.plus
-      ) || 0,
-
-    min:
-      Number(
-        d.levels?.min
-      ) || 0,
-
-    keer:
-      Number(
-        d.levels?.keer
-      ) || 0,
-
-    deel:
-      Number(
-        d.levels?.deel
-      ) || 0
-  };
-
-
-  renderLevel();
-
-})();
-
-
-/* =========================================================
-   GOOGLE SHEETS LADEN
-========================================================= */
-
-(async function initSheets() {
-
-  startBtn.disabled =
-    true;
-
-
-  sheetStatusEl.textContent =
-    "Sheets: laden…";
-
-
-  try {
-
-    const res =
-      await sheetsGet(
-        studentClass,
-        studentId,
-        studentCode
-      );
-
-
-    if (
-      !res
-      ||
-      res.ok !== true
-      ||
-      !res.levels
-    ) {
-
-      throw new Error(
-        "Ongeldig antwoord"
-      );
-    }
-
-
-    levels = {
-
-      plus:
-        Number(
-          res.levels.plus
-        ) || 0,
-
-      min:
-        Number(
-          res.levels.min
-        ) || 0,
-
-      keer:
-        Number(
-          res.levels.keer
-        ) || 0,
-
-      deel:
-        Number(
-          res.levels.deel
-        ) || 0
-    };
-
-
-    sheetsOk =
-      true;
-
-
-    sheetStatusEl.textContent =
-      "Sheets: verbonden ✅";
-
-
-    const d =
-      getLocalData();
-
-
-    d.levels = {
-      ...d.levels,
-      ...levels
-    };
-
-
-    setLocalData(
-      d
-    );
-
-
-  } catch(e) {
-
-    sheetsOk =
-      false;
-
-
-    sheetStatusEl.textContent =
-      "Kon niveau niet laden uit Sheets.";
-  }
-
-
-  renderLevel();
-
-
-  startBtn.disabled =
-    false;
-
-})();
-
+const ronde = koppelOefenronde({
+  game: "keer", title: "Keersommen", foutenlimiet: MAX_FOUTEN_OP_RIJ,
+  naam: studentId, klas: studentClass, code: studentCode, maxLevel: LEVELS.length - 1,
+  button: startBtn, status: sheetStatusEl, result: resultEl,
+  setLevel(n) { levels.keer = n; renderLevel(); }, run: startRun
+});
 </script>
-
 </body>
 </html>

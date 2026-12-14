@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Rekenapp | Leerkrachtomgeving</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#09675d;--dark:#113e39;--line:#d3e2da;--ink:#172f33;--muted:#48635e}
+body{margin:0;color:var(--ink);background:#f4f7f4;font:1rem/1.53 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(37rem,100% - 2rem);margin:clamp(1rem,7vh,5rem) auto 2rem}
+article{overflow:hidden;background:white;border-radius:1.55rem;border:1px solid var(--line);box-shadow:0 12px 40px #19392f0b}
+header{background:var(--dark);padding:clamp(1.3rem,5vw,2.4rem);color:white;position:relative;isolation:isolate}
+.brand{font-size:.875rem;letter-spacing:1.5px;font-weight:750;display:flex;align-items:center;gap:.8rem}
+.mark{background:#d9f3ae;color:var(--dark);font-size:1.05rem;display:inline-flex;align-items:center;padding:.15rem .65rem .22rem;border-radius:.45rem;letter-spacing:.08rem}
+h1{font-size:clamp(1.4rem,5.9vw,2.28rem);line-height:1.18;margin:1.9rem 0 .45rem;letter-spacing:-.04em;overflow-wrap:anywhere}
+header p{margin:0;color:#e3f2eb}
+.art{position:absolute;right:0;top:0;width:38%;max-height:62%;z-index:-1}
+.content{padding:clamp(1.1rem,5vw,2.4rem)}
+a,button,summary{color:var(--green);font:inherit;font-weight:680;cursor:pointer;text-underline-offset:.2rem}
+:focus-visible{outline:3px solid #bb620c;outline-offset:4px}
+.action{display:flex;justify-content:center;align-items:center;gap:.65rem;min-height:3.6rem;border-radius:.8rem;background:var(--green);color:white;font-size:1.1rem;text-decoration:none;padding:.65rem .5rem}
+.action:hover{background:#104e47}
+.hint{font-size:.91rem;text-align:center;color:var(--muted);margin:.65rem 0 1.65rem}
+details{border-top:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:.6rem;justify-content:space-between;padding:1rem 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.32rem;line-height:1;flex:none;font-weight:500}
+details[open] summary:after{content:"−"}
+details:last-child{border-bottom:1px solid var(--line)}
+details p,ol{margin:0 0 1rem}
+ol{padding-left:1.35rem}
+li{padding-left:.2rem;margin:.5rem 0}
+li::marker{font-weight:bold;color:var(--green)}
+button{border:1px solid #9dbdb2;border-radius:.6rem;padding:.7rem 1rem;background:#eaf6ef}
+button:hover{background:#dceee4}
+#melding{display:block;color:var(--green);font-weight:600;margin:.55rem 0 1rem}
+input{width:100%;padding:.55rem;font:inherit;color:var(--ink);border:1px solid var(--line);margin:.3rem 0}
+footer{margin:1.5rem auto 0;text-align:center;color:var(--muted)}
+footer a{display:inline-block;padding:.3rem}
+@media(max-width:385px){.action{font-size:1rem}.content{padding:1rem}header{padding:1.1rem}.art{width:32%}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header>
+<div class="brand"><span class="mark" aria-hidden="true">+ − × ÷</span>REKENAPP</div>
+<svg class="art" viewBox="0 0 200 112" aria-hidden="true" fill="none">
+ <g transform="translate(128 0) rotate(-17)">
+ <rect x="-78" y="-35" width="70" height="70" rx="14" fill="#21544e"/>
+ <rect x="0" y="-35" width="70" height="70" rx="14" fill="#35695a"/>
+ <rect x="-78" y="43" width="70" height="70" rx="14" fill="#29645c"/>
+ <rect x="0" y="43" width="70" height="70" rx="14" fill="#1d5046"/>
+ <path d="M-59 0h32m-16 -16v32M20 0h30M-54 66l22 22m-22 0l22 -22M19 78h31" stroke="#a9dbc0" stroke-width="6" stroke-linecap="round"/>
+ <g fill="#a9dbc0"><circle cx="34" cy="65" r="4"/><circle cx="34" cy="91" r="4"/></g>
+ </g>
+</svg>
+<h1>Leerkrachtomgeving</h1>
+<p>Bekijk je klas en volg de groei van je leerlingen.</p>
+</header>
+<div class="content">
+<a class="action" id="login" target="_blank" rel="noopener noreferrer" href="https://script.google.com/macros/s/AKfycbzSCkYp4Wjc8CRxqOmtTf3JT2x3Z-oeGLHQ5uM7mhR9Fg0a7Xus5QWPTzWnlF-tLLHI/exec">Inloggen als leerkracht</a>
+<p class="hint">Het inlogscherm opent in een nieuw tabblad.</p>
+<details>
+<summary>Hoe log ik voor het eerst in?</summary>
+<ol>
+<li>Klik hierboven op <b>Inloggen als leerkracht</b>.</li>
+<li>Kies onder de inlogknop <b>Eerste keer of een nieuwe startcode?</b></li>
+<li>Vul je inlognaam en persoonlijke startcode in. Klik op <b>Verder</b>.</li>
+<li>Kies een wachtwoord van 10 tot 128 tekens. Vul het twee keer in en klik op <b>Wachtwoord instellen</b>.</li>
+</ol>
+<p>Je startcode is 24 uur geldig en werkt één keer. Daarna gebruik je je eigen wachtwoord.</p>
+</details>
+<details>
+<summary>Ik krijg een melding van Google Drive</summary>
+<p>Zie je ‘Kan het bestand momenteel niet openen’? Kopieer de inloglink. Open Microsoft Edge en druk op <b>Ctrl + Shift + N</b>. Plak de link in de adresbalk van het InPrivate-venster en druk op Enter.</p>
+<button type="button" id="copy" hidden>Kopieer de inloglink</button>
+<label hidden id="manual">Inloglink<input id="address" readonly></label>
+<span id="melding" role="status"></span>
+</details>
+<details>
+<summary>Wachtwoord vergeten of code verlopen?</summary>
+<p>Vraag de beheerder van de Rekenapp om een nieuwe persoonlijke startcode. Kies daarna op het inlogscherm <b>Eerste keer of een nieuwe startcode?</b></p>
+</details>
+</div>
+</article>
+<footer>Wil je zelf oefenen? <a href="../">Naar de leerlingensite</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const copy=byId('copy');
+copy.hidden=false;
+copy.onclick=async()=>{
+  const link=byId('login').href;
+  try{
+    await navigator.clipboard.writeText(link);
+    byId('manual').hidden=true;
+    byId('melding').textContent='Gekopieerd. Plak de link in het InPrivate-venster.';
+  }catch{
+    byId('manual').hidden=false;
+    const field=byId('address');
+    field.value=link;field.focus();field.select();
+    byId('melding').textContent='Druk op Ctrl + C om de geselecteerde link te kopiëren.';
+  }
+};
+</script>
+</body></html>

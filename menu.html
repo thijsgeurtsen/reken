@@ -7,6 +7,7 @@
   <title>Rekenen – Menu</title>
 
   <style>
+    [hidden]{display:none!important}
     body{
       font-family:system-ui,sans-serif;
       background:#f4f6ff;
@@ -122,8 +123,8 @@
 
       <h1>Rekenen – menu</h1>
 
-      <div class="status" id="sheetStatus">
-        Sheets: verbinden…
+      <div class="status" id="sheetStatus" role="status" aria-live="polite">
+        Je oefeningen worden geladen…
       </div>
 
     </div>
@@ -143,11 +144,12 @@
   </div>
 
 
+  <button type="button" class="btn" id="retry" hidden>Opnieuw proberen</button>
   <div class="grid">
 
     <!-- OPTELLEN -->
 
-    <div class="card">
+    <div class="card" data-bewerking="plus" hidden>
 
       <h2>Optellen +</h2>
 
@@ -164,7 +166,7 @@
 
     <!-- AFTREKKEN -->
 
-    <div class="card">
+    <div class="card" data-bewerking="min" hidden>
 
       <h2>Aftrekken -</h2>
 
@@ -181,7 +183,7 @@
 
     <!-- KEER -->
 
-    <div class="card">
+    <div class="card" data-bewerking="keer" hidden>
 
       <h2>Keer ×</h2>
 
@@ -198,7 +200,7 @@
 
     <!-- DELEN -->
 
-    <div class="card">
+    <div class="card" data-bewerking="deel" hidden>
 
       <h2>Delen :</h2>
 
@@ -224,14 +226,14 @@
 </div>
 
 
+<script src="instellingen.js?v=school1"></script>
 <script>
 
 /* =========================================================
    GOOGLE APPS SCRIPT
 ========================================================= */
 
-const SHEETS_EXEC_URL =
-  "https://script.google.com/macros/s/AKfycbz-13F67vdmwulyOw5QVfO9AW25louOoFU6on6MlBvbSzxjzjuR8mbEwfTHzSZaSCeyvQ/exec";
+const SHEETS_EXEC_URL = window.REKENAPP?.leerlingUrl || "";
 
 
 /* =========================================================
@@ -239,26 +241,25 @@ const SHEETS_EXEC_URL =
 ========================================================= */
 
 const STORAGE_CURRENT =
-  "rekenen_current_student_v1";
+  "rekenen_current_student_school";
 
 const STORAGE_CLASS =
-  "rekenen_current_class_v1";
+  "rekenen_current_class_school";
 
 const STORAGE_CODE =
-  "rekenen_current_code_v1";
+  "rekenen_current_code_school";
 
-const STORAGE_DATA_PREFIX =
-  "rekenen_data_v3_";
+
 
 
 const studentId =
-  (localStorage.getItem(STORAGE_CURRENT) || "").trim();
+  (sessionStorage.getItem(STORAGE_CURRENT) || "").trim();
 
 const studentClass =
-  (localStorage.getItem(STORAGE_CLASS) || "").trim();
+  (sessionStorage.getItem(STORAGE_CLASS) || "").trim();
 
 const studentCode =
-  (localStorage.getItem(STORAGE_CODE) || "").trim();
+  (sessionStorage.getItem(STORAGE_CODE) || "").trim();
 
 
 /* =========================================================
@@ -288,185 +289,11 @@ document.getElementById("whichClass").textContent =
 
 
 /* =========================================================
-   LOKALE BACK-UP
+   INGEPLAND AANBOD
 ========================================================= */
-
-function dataKey() {
-
-  return STORAGE_DATA_PREFIX
-    + studentClass
-    + "__"
-    + studentId;
-
+function sheetsGet(klas,naam,token) {
+  return rkAanvraag(SHEETS_EXEC_URL,{action:'get',klas,naam,token,aanbod:'1'});
 }
-
-
-function getLocalData() {
-
-  const raw =
-    localStorage.getItem(dataKey());
-
-
-  if (!raw) {
-
-    return {
-      levels:{
-        plus:0,
-        min:0,
-        keer:0,
-        deel:0
-      }
-    };
-
-  }
-
-
-  try {
-
-    return JSON.parse(raw);
-
-  } catch(e) {
-
-    return {
-      levels:{
-        plus:0,
-        min:0,
-        keer:0,
-        deel:0
-      }
-    };
-
-  }
-
-}
-
-
-function setLocalData(data) {
-
-  localStorage.setItem(
-    dataKey(),
-    JSON.stringify(data)
-  );
-
-}
-
-
-/* =========================================================
-   JSONP
-========================================================= */
-
-let jsonpSeq = 0;
-
-
-function jsonp(url) {
-
-  return new Promise((resolve,reject) => {
-
-    const callbackName =
-      "__cb_"
-      + (++jsonpSeq)
-      + "_"
-      + Date.now();
-
-
-    const script =
-      document.createElement("script");
-
-
-    let timeout = null;
-
-
-    const cleanup = () => {
-
-      clearTimeout(timeout);
-
-      try {
-
-        delete window[callbackName];
-
-      } catch(e) {}
-
-      script.remove();
-
-    };
-
-
-    window[callbackName] = data => {
-
-      cleanup();
-
-      resolve(data);
-
-    };
-
-
-    script.onerror = () => {
-
-      cleanup();
-
-      reject(
-        new Error("JSONP failed")
-      );
-
-    };
-
-
-    const separator =
-      url.includes("?") ? "&" : "?";
-
-
-    script.src =
-      url
-      + separator
-      + "callback="
-      + encodeURIComponent(callbackName)
-      + "&_="
-      + Date.now();
-
-
-    timeout = setTimeout(() => {
-
-      cleanup();
-
-      reject(
-        new Error("Timeout")
-      );
-
-    },10000);
-
-
-    document.body.appendChild(script);
-
-  });
-
-}
-
-
-/* =========================================================
-   SHEETS OPHALEN
-========================================================= */
-
-async function sheetsGet(
-  klas,
-  naam,
-  code
-) {
-
-  const url =
-    `${SHEETS_EXEC_URL}?action=get`
-
-    + `&klas=${encodeURIComponent(klas)}`
-
-    + `&naam=${encodeURIComponent(naam)}`
-
-    + `&code=${encodeURIComponent(code)}`;
-
-
-  return await jsonp(url);
-
-}
-
-
 /* =========================================================
    OPTELLEN – 13 NIVEAUS
 ========================================================= */
@@ -723,150 +550,46 @@ function render(levels) {
    HUIDIGE NIVEAUS
 ========================================================= */
 
-let levels = {
-
-  plus:0,
-
-  min:0,
-
-  keer:0,
-
-  deel:0
-
-};
-
-
-/* =========================================================
-   EERST LOKAAL TONEN
-========================================================= */
-
-function renderFromLocalFirst() {
-
-  const data =
-    getLocalData();
-
-
-  levels = {
-
-    plus:
-      Number(data.levels?.plus) || 0,
-
-    min:
-      Number(data.levels?.min) || 0,
-
-    keer:
-      Number(data.levels?.keer) || 0,
-
-    deel:
-      Number(data.levels?.deel) || 0
-
-  };
-
-
-  render(levels);
-
+const kaarten = Array.from(document.querySelectorAll('[data-bewerking]'));
+const statusEl = document.getElementById('sheetStatus');
+const retry = document.getElementById('retry');
+let verzoek = 0;
+function verbergKaarten() { kaarten.forEach(k => k.hidden = true); }
+function zelfdeLeerling() {
+  return studentId && studentClass && studentCode
+    && sessionStorage.getItem(STORAGE_CURRENT)?.trim() === studentId
+    && sessionStorage.getItem(STORAGE_CLASS)?.trim() === studentClass
+    && sessionStorage.getItem(STORAGE_CODE)?.trim() === studentCode;
 }
-
-
-/* =========================================================
-   DAARNA SHEETS LADEN
-========================================================= */
-
 async function loadFromSheets() {
-
-  const status =
-    document.getElementById("sheetStatus");
-
-
-  status.textContent =
-    "Sheets: laden…";
-
-
+  const nr = ++verzoek;
+  verbergKaarten(); retry.hidden = true;
+  if (!zelfdeLeerling()) { location.replace('index.html'); return; }
+  statusEl.textContent = 'Je oefeningen worden geladen…';
   try {
-
-    const result =
-      await sheetsGet(
-        studentClass,
-        studentId,
-        studentCode
-      );
-
-
-    if (
-      !result ||
-      result.ok !== true ||
-      !result.levels
-    ) {
-
-      throw new Error(
-        result?.error || "Ongeldig antwoord"
-      );
-
-    }
-
-
-    levels = {
-
-      plus:
-        Number(result.levels.plus) || 0,
-
-      min:
-        Number(result.levels.min) || 0,
-
-      keer:
-        Number(result.levels.keer) || 0,
-
-      deel:
-        Number(result.levels.deel) || 0
-
-    };
-
-
-    const local =
-      getLocalData();
-
-
-    local.levels = {
-
-      ...local.levels,
-
-      ...levels
-
-    };
-
-
-    setLocalData(local);
-
-
-    render(levels);
-
-
-    status.textContent =
-      "Sheets: verbonden ✅";
-
-
-  } catch(e) {
-
-    renderFromLocalFirst();
-
-
-    status.textContent =
-      "Sheets: niet bereikbaar – lokale niveaus gebruikt.";
-
+    const r = await sheetsGet(studentClass, studentId, studentCode);
+    if (nr !== verzoek) return;
+    if (!zelfdeLeerling()) { location.replace('index.html'); return; }
+    const on = r?.aanbod?.on;
+    if (r?.ok !== true || !r.levels || !Array.isArray(on) || on.length !== 4
+        || !on.every(v => typeof v === 'boolean')) throw new Error('Geen geldig aanbod');
+    render(r.levels);
+    const volgorde = ['plus', 'min', 'keer', 'deel'];
+    kaarten.forEach(k => k.hidden = on[volgorde.indexOf(k.dataset.bewerking)] !== true);
+    statusEl.textContent = on.some(Boolean) ? 'Kies een oefening.' : 'Er staan nog geen oefeningen voor je klaar. Vraag het aan je leerkracht.';
+  } catch (e) {
+    if (nr !== verzoek) return;
+    verbergKaarten(); retry.hidden = false;
+    statusEl.textContent = e.message || 'Je oefeningen konden niet worden geladen.';
   }
-
 }
-
-
-/* =========================================================
-   START
-========================================================= */
-
-renderFromLocalFirst();
-
-loadFromSheets();
-
+retry.addEventListener('click', loadFromSheets);
+window.addEventListener('pagehide', () => { ++verzoek; verbergKaarten(); });
+window.addEventListener('pageshow', e => { if (e.persisted) loadFromSheets(); });
+window.addEventListener('storage', e => {
+  if ([null, STORAGE_CURRENT, STORAGE_CLASS, STORAGE_CODE].includes(e.key)) loadFromSheets();
+});
+if (studentId && studentClass && studentCode) loadFromSheets();
 </script>
-
 </body>
 </html>
