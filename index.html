@@ -189,6 +189,36 @@ const SHEETS_EXEC_URL = window.REKENAPP?.leerlingUrl || "";
    OPSLAG
 ========================================================= */
 
+// Korte overdracht binnen dezelfde tab. De server beslist altijd over een start of score.
+const snel=(()=>{
+  const key='rekenen_school_overdracht_v1',namen=['plus','min','keer','deel'],max=[13,12,20,21];
+  function wis(){try{sessionStorage.removeItem(key)}catch(_){}}
+  function geldig(menu){
+    return !!menu&&Array.isArray(menu.on)&&menu.on.length===4&&menu.on.every(x=>typeof x==='boolean')
+      &&Array.isArray(menu.niveau)&&menu.niveau.length===4&&namen.every((_,i)=>Number.isInteger(menu.niveau[i])&&menu.niveau[i]>=0&&menu.niveau[i]<max[i]);
+  }
+  function huidig(token){return !!token&&sessionStorage.getItem('rekenen_current_code_school')===token}
+  function zet(doel,token,menu,tijd=Date.now()){
+    try{
+      if(!huidig(token))return;
+      wis();
+      if(!geldig(menu))return;
+      const data={doel,tijd,menu:{on:menu.on,niveau:menu.niveau},sessie:token.slice(-16)};
+      sessionStorage.setItem(key,JSON.stringify(data));
+    }catch(_){}
+  }
+  function pak(doel,token){
+    try{
+      const data=JSON.parse(sessionStorage.getItem(key)||'null');
+      wis();
+      if(!data||data.doel!==doel||!huidig(token)||data.sessie!==token.slice(-16)
+        ||!Number.isFinite(data.tijd)||data.tijd>Date.now()||Date.now()-data.tijd>30000||!geldig(data.menu))return null;
+      return data.menu;
+    }catch(_){wis();return null}
+  }
+  return {wis,zet,pak,geldig,namen};
+})();
+
 const veld = id => document.getElementById(id);
 const klas = veld('classSelect'), naam = veld('studentSelect'), code = veld('codeInput');
 const knop = veld('loginBtn'), bericht = veld('status'), opnieuw = veld('retry');
@@ -256,16 +286,17 @@ code.onkeydown = e => {
 knop.onclick = async () => {
   if (knop.disabled || bezig) return;
   const nr = volgnummer, gekozen = klas.value;
-  const p = {action:'login',klas:gekozen,naam:naam.value,code:code.value.trim()};
+  const p = {action:'login',snel:'basis1',klas:gekozen,naam:naam.value,code:code.value.trim()};
   bezig = klas.disabled = naam.disabled = true;
   bijwerken();
-  meld('Inloggen…');
+  meld('Je menu wordt klaargezet…');
   try {
     const r = await rkAanvraag(SHEETS_EXEC_URL,p);
     if (nr !== volgnummer) return;
     if (!r.token || r.naam !== p.naam) throw Error('Inloggen mislukt.');
     [r.naam,gekozen,r.token].forEach((waarde,i) => sessionStorage.setItem(velden[i],waarde));
     code.value = '';
+    snel.zet('menu',r.token,r.menu);
     location.replace('menu.html');
   } catch (e) {
     if (nr !== volgnummer) return;
@@ -283,6 +314,7 @@ function start() {
   wisKeuze('Kies eerst je klas');
   klas.disabled = !SHEETS_EXEC_URL;
   if (!SHEETS_EXEC_URL) { meld('Open de Rekenapp via de website van school.',true); return; }
+  snel.wis();
   try { velden.forEach(k => sessionStorage.removeItem(k)); }
   catch (_) { klas.disabled = true; meld('Open de Rekenapp in een gewoon browservenster.',true); }
 }
