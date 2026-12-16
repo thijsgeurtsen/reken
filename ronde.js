@@ -1,3 +1,33 @@
+// Korte overdracht binnen dezelfde tab. De server beslist altijd over een start of score.
+const snel=(()=>{
+  const key='rekenen_school_overdracht_v1',namen=['plus','min','keer','deel'],max=[13,12,20,21];
+  function wis(){try{sessionStorage.removeItem(key)}catch(_){}}
+  function geldig(menu){
+    return !!menu&&Array.isArray(menu.on)&&menu.on.length===4&&menu.on.every(x=>typeof x==='boolean')
+      &&Array.isArray(menu.niveau)&&menu.niveau.length===4&&namen.every((_,i)=>Number.isInteger(menu.niveau[i])&&menu.niveau[i]>=0&&menu.niveau[i]<max[i]);
+  }
+  function huidig(token){return !!token&&sessionStorage.getItem('rekenen_current_code_school')===token}
+  function zet(doel,token,menu,tijd=Date.now()){
+    try{
+      if(!huidig(token))return;
+      wis();
+      if(!geldig(menu))return;
+      const data={doel,tijd,menu:{on:menu.on,niveau:menu.niveau},sessie:token.slice(-16)};
+      sessionStorage.setItem(key,JSON.stringify(data));
+    }catch(_){}
+  }
+  function pak(doel,token){
+    try{
+      const data=JSON.parse(sessionStorage.getItem(key)||'null');
+      wis();
+      if(!data||data.doel!==doel||!huidig(token)||data.sessie!==token.slice(-16)
+        ||!Number.isFinite(data.tijd)||data.tijd>Date.now()||Date.now()-data.tijd>30000||!geldig(data.menu))return null;
+      return data.menu;
+    }catch(_){wis();return null}
+  }
+  return {wis,zet,pak,geldig,namen};
+})();
+
 // Gedeelde koppeling voor de vier oefenpagina's. Alleen de leerlingserver schrijft resultaten.
 function koppelOefenronde({game, naam, klas, code, maxLevel, button, status, result,
                           setLevel, run, title, foutenlimiet}) {
@@ -42,7 +72,7 @@ function koppelOefenronde({game, naam, klas, code, maxLevel, button, status, res
     }
   }
   async function start() {
-    phase = 'starten'; knop('Even geduld…', false); status.textContent = 'Je niveau wordt opgehaald…';
+    snel.wis();phase = 'starten'; knop('Even geduld…', false); status.textContent = 'Je niveau wordt opgehaald…';
     try {
       const r = await vraag('begin', {game});
       if (!r.round || typeof r.round !== 'string') throw Error('Geen ronde ontvangen.');
@@ -69,6 +99,7 @@ function koppelOefenronde({game, naam, klas, code, maxLevel, button, status, res
         : good < 24 && voldoendeNauwkeurig ? ' Je werkte nauwkeurig. Voor het volgende niveau heb je 24 goede antwoorden nodig.'
         : ' Voor het volgende niveau heb je 24 goede antwoorden én minstens 90% goed nodig.';
       result.textContent += uitslag;
+      snel.zet('menu',code,r.menu);
       pending = null; round = ''; phase = 'klaar';
       status.textContent = 'Ronde opgeslagen.'; knop(startLabel, true);
     } catch (e) {
@@ -93,8 +124,17 @@ function koppelOefenronde({game, naam, klas, code, maxLevel, button, status, res
     if (phase === 'laden-mislukt') return laad();
     if (phase === 'klaar') return start();
   });
+  const menuLink=document.querySelector?.('a[href="menu.html"]');
+  if(menuLink)menuLink.addEventListener('click',e=>{
+    if(phase==='opslaan'){e.preventDefault();status.textContent='Nog even wachten tot je ronde is opgeslagen…';return}
+    if(phase==='opnieuw'&&!window.confirm('Je score is nog niet bevestigd. Toch terug naar het menu?'))e.preventDefault();
+  });
   window.addEventListener('storage', () => { if (!zelfdeLeerling()) location.replace('index.html'); });
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-  laad();
+  const eigen=snel.pak(game,code);
+  if(eigen&&zelfdeLeerling()&&eigen.on[ops.indexOf(game)]===true){
+    setLevel(leesNiveau(eigen.niveau[ops.indexOf(game)]));
+    phase='klaar';status.textContent='Je kunt beginnen.';knop(startLabel,true);
+  }else laad();
   return {eindig, resterend: () => Math.max(0, Math.ceil((deadline - performance.now()) / 1000))};
 }
